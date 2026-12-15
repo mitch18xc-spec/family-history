@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>Kinfolk · Family Archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#193e33;font:16px/1.5 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:none;background:transparent;padding:9px 14px;border-radius:8px}button:hover{background:#af9b7130}header,nav,.row,.brand,.bar,.chip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#163e33;color:ivory;justify-content:space-between;padding:12px 4%}.brand{font:31px Georgia;color:#fff9e8}.brand svg{width:42px;height:46px;stroke:#e3c487;fill:none;stroke-width:2}nav{gap:4px}nav button{font-size:15px}.on{background:#ffffff20;color:#ffe4aa}.outline{border:1px solid #bdb597}.green{background:#194b3d;color:white}.green:hover{background:#316454}.danger{color:#973d2f}.hero{text-align:center;padding:38px 10px 26px;background:linear-gradient(#f1eddf,#f8f6ee)}h1,h2,h3{font:normal 42px/1.2 Georgia;margin:0 0 10px;letter-spacing:-.9px}h2{font-size:30px}h3{font-size:23px;letter-spacing:-.25px}small,.muted,.subtitle{font-size:14px;color:#65695e}.eyebrow{text-transform:uppercase;letter-spacing:2.2px;font-size:12px;color:#836339;font-weight:650;margin-bottom:12px}.bar{max-width:1150px;margin:0 auto;padding:12px 20px;justify-content:space-between}input,select,textarea{border:1px solid #d2cdbc;background:#fffef9;border-radius:8px;padding:10px;width:100%;min-width:0}textarea{min-height:100px}#search{width:min(275px,100%)}.surface{background:radial-gradient(#c2b99e70 .8px,transparent 1px) center/19px 19px;min-height:55vh;padding:22px 0 50px;border-top:1px solid #e2dece}#content{max-width:1140px;margin:auto;padding:0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px}.card,.box,dialog{border:1px solid #dbd5c5;border-radius:14px;background:#fffef9;box-shadow:0 4px 12px #36321b0a}.card{display:flex;align-items:center;text-align:left;gap:15px;padding:18px;width:100%;overflow-wrap:anywhere}.card:hover,.box button:hover{background:#f3efdf}.card b{font:21px Georgia;display:block;margin-bottom:5px}.avatar{display:inline-grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;background:#e5e9dc;color:#345844;outline:1px solid #bba277;outline-offset:2px;font:24px Georgia;object-fit:cover}.box{padding:22px;overflow-wrap:anywhere}.empty{text-align:center;max-width:520px;margin:38px auto;padding:34px}.empty p{color:#62695e}.empty svg{width:128px;stroke:#967441;fill:none;stroke-width:1.4}.tier{display:flex;justify-content:center;gap:16px;position:relative}.tier .card{width:222px;min-height:106px}.tier+.tier{margin-top:72px}.tier .card.active{border:2px solid #356653;background:#eef1e6}#canvas{position:relative;width:max-content;margin:auto;padding:24px 14px}#links{position:absolute;inset:0;pointer-events:none;stroke:#a58b58;stroke-width:1.8;fill:none}.scroll{overflow:auto;max-height:70vh;cursor:grab;touch-action:auto}.event{display:grid;grid-template-columns:85px 1fr;max-width:790px;margin:auto}.year{font:25px Georgia;color:#855e32;padding-top:18px}.stem{padding:0 0 24px 25px;border-left:1px solid #ac9364;position:relative;min-width:0}.stem:before{content:'';position:absolute;left:-6px;top:24px;width:11px;height:11px;border-radius:100%;background:#96763d}.chip{border:1px solid #ddd4bf;padding:5px 10px;font-size:14px}.row{margin:12px 0}.spread{justify-content:space-between}.copy{white-space:pre-line;overflow-wrap:anywhere}.notice{padding:10px 5%;background:#eee4ca;text-align:center;font-size:14px}.notice:empty{display:none}dialog{width:min(560px,95vw);max-height:90dvh;padding:26px;color:inherit}dialog::backdrop{background:#0c261ec2}.close{float:right;font-size:24px;padding:0 8px}label{display:block;margin:12px 0;font-size:14px}label input,label select,label textarea{display:block;margin-top:4px;font-size:16px}input[type=checkbox]{width:auto;display:inline;accent-color:#194b3d}fieldset{border:1px solid #ddd5c3;max-height:180px;overflow:auto}form button.green{width:100%;margin-top:12px}button:disabled{opacity:.55}footer{text-align:center;padding:18px;color:#626859;font-size:14px}.preview{width:100%;max-height:300px;object-fit:contain}.tools{display:flex;gap:6px;align-items:center}.tools button{border:1px solid #d4cebc;background:#fffef9}#alert{color:#973d2f}
+@media(max-width:760px){header{gap:8px;padding:10px 12px}nav{order:3;width:100%;justify-content:space-between}nav button{font-size:14px;padding:8px 5px}.brand{font-size:25px}h1{font-size:34px}.hero{padding:25px 5px 18px}.bar{padding:10px}.event{grid-template-columns:53px 1fr}.year{font-size:19px}.stem{padding-left:13px}.box{padding:16px}#search{width:100%}.grid{gap:10px}.tier .card{width:190px;padding:12px}.avatar{width:48px;height:48px}.card b{font-size:18px}}
+</style>
+<header><div class=brand><svg viewBox="0 0 46 46"><path d="M10 42Q23 42 23 29V5M36 42Q23 42 23 29M23 34L5 19M23 34L41 19M23 24L11 11M23 24L35 11M15 27V17M31 27V17M17 18V8M29 18V8M11 24H3M35 24H43"/><circle cx="23" cy="4" r="2"/></svg>Kinfolk</div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
+<div id=notice class=notice role=status></div><div class=hero><div class=eyebrow>Holyoke · Colorado</div><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
+<div class=bar><input type=search placeholder="Search family…" aria-label="Search archive" id=search><div id=buttons class=row></div></div>
+<main class=surface><div id=content>Opening archive…</div></main><footer>Kinfolk &nbsp; · &nbsp; Family History Archive</footer>
+<dialog id=dlg></dialog>
+<script>
+'use strict'
+const url='https://vlkwwekovsmyykthxqhc.supabase.co',key='sb_publishable_l0q2upi71gROP1Un8N3FJg_5bG4SKZm'
+const $=s=>document.getElementById(s), dlg=$('dlg'), content=$('content'),search=$('search'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const tables=['people','relationships','events','event_people','media','media_people','sources'],tabs=['Family Tree','Timeline','People','Archive'],types=['parent','adoptive_parent','step_parent','spouse','partner']
+let token='',refresh='',expires=0,db={},tab=0,focusId='',scale=1,filter='',bucket='family-archive',busy=false,epoch=0,loading=false
+const name=p=>[p?.first_name,p?.middle_name,p?.last_name,p?.suffix].filter(Boolean).join(' '),person=id=>db.people.find(p=>p.id===id),year=(p,k)=>p[k+'_date']?.slice(0,4)||p[k+'_year']||'',life=p=>[year(p,'birth')||'?',p.is_living?'Living':year(p,'death')||'?'].join(' – '),other=(r,id)=>r.person_id===id?r.related_person_id:r.person_id,spouse=r=>['spouse','partner'].includes(r.relationship_type)
+function warn(s=''){$('notice').textContent=s}
+function modal(body){dlg.innerHTML='<button class=close aria-label="Close" onclick="dlg.close()">×</button>'+body+'<p id=alert role=alert></p>';if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function fail(e){if(dlg.open&&$('alert'))$('alert').textContent=e.message;else warn(e.message)}
+async function request(path,method='GET',body,headers={},raw=false){
+ let h={apikey:key,...headers};if(token&&!path.startsWith('/auth/v1/token'))h.Authorization='Bearer '+token
+ if(body!==undefined&&!(body instanceof Blob)){h['Content-Type']='application/json';body=JSON.stringify(body)}
+ const res=await fetch(url+path,{method,headers:h,body,cache:'no-store'})
+ if(raw&&res.ok)return res.blob()
+ const str=await res.text();let data;try{data=JSON.parse(str)}catch{data=str}
+ if(!res.ok)throw Object.assign(new Error(data?.message||data?.msg||data?.error_description||'Request failed ('+res.status+')'),{status:res.status})
+ return data
+}
+function session(s){token=s.access_token;refresh=s.refresh_token;expires=Date.now()+s.expires_in*1000}
+async function renew(){if(!token)throw Error('Please sign in.');if(Date.now()>expires-60000)session(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:refresh}))}
+async function all(t){let a=[];while(true){let b=await request('/rest/v1/'+t+'?select=*&order='+(t==='event_people'?'event_id,person_id':t==='media_people'?'media_id,person_id':'id')+'&limit=500&offset='+a.length);a.push(...b);if(b.length<500)return a}}
+async function load(){
+ const n=++epoch;loading=true;warn();content.textContent='Opening archive…';$('buttons').innerHTML='';db=Object.fromEntries(tables.map(t=>[t,[]]))
+ try{
+ let data
+ if(token){await renew();data=Object.fromEntries(await Promise.all(tables.map(async t=>[t,await all(t)])))}
+ else data=(await request('/rest/v1/family_public_archive?select=*'))[0]
+ if(n!==epoch)return
+ Object.assign(db,data);db.people.sort((a,b)=>name(a).localeCompare(name(b)))
+ }catch(e){if(n!==epoch)return;warn(!token&&[401,403,404].includes(e.status)?'Public collection is not enabled yet. Editors can sign in.':'Could not load the archive. '+e.message);if(token){content.textContent='Reload the page and sign in again before editing.';return}}
+ loading=false;draw()
+}
+function btn(label,code,cls=''){return '<button class="'+cls+'" onclick="'+esc(code)+'">'+esc(label)+'</button>'}
+function go(i){tab=i;search.value='';filter='';dlg.close();draw()}
+function draw(){
+ $('login').textContent=token?'Sign out':'Editor sign in'
+ $('nav').innerHTML=tabs.map((t,i)=>btn(t,'go('+i+')',i===tab?'on':'')).join('')
+ if(loading)return
+ $('title').textContent=tabs[tab];$('stats').textContent=db.people.length+(db.people.length===1?' person':' people')+' · '+db.events.length+(db.events.length===1?' recorded event':' recorded events')+' · '+(token?'Private editor':'Public collection')
+ search.placeholder=['Find a person…','Search events…','Search people…','Search archive…'][tab]
+ $('buttons').innerHTML=(tab===0&&db.people.length?'<div class=tools>'+btn('−','zoom(.8)')+btn('Fit','zoom(0)')+btn('+','zoom(1.25)')+'</div>':'')+(tab===1?'<select style="width:195px" aria-label="Filter by person" onchange="filter=this.value;render()"><option value="">All relatives</option>'+options(filter)+'</select>':'')+(token?btn(['+ Add person','+ Add event','+ Add person','+ Upload file'][tab],['editPerson()','editEvent()','editPerson()','upload()'][tab],'green')+(tab===3?btn('+ Source','source()','outline'):''):'')
+ render()
+}
+function options(v){return db.people.map(p=>'<option value="'+p.id+'" '+(p.id===v?'selected':'')+'>'+esc(name(p))+' · '+life(p)+'</option>').join('')}
+function chip(id){return person(id)?btn(name(person(id)),"profile('"+id+"')",'chip'):''}
+function card(p){return '<button data-id="'+p.id+'" class="card '+(p.id===focusId?'active':'')+'" onclick="profile(\''+p.id+'\')"><span class=avatar>'+esc((p.first_name[0]+p.last_name[0]).toUpperCase())+'</span><span><b>'+esc(name(p))+'</b><small>'+life(p)+'</small></span></button>'}
+function empty(title,copy,action=''){content.innerHTML='<section class="box empty"><svg viewBox="0 0 130 62"><path d="M65 59V35M65 35L34 15M65 35L96 15M34 15L10 32M96 15L120 32"/>'+[[65,51],[34,14],[96,14],[10,32],[120,32]].map(([x,y])=>'<circle fill="#faf6ed" cx="'+x+'" cy="'+y+'" r="8"/>').join('')+'</svg><h2>'+title+'</h2><p>'+copy+'</p>'+action+'</section>'}
+const match=(...args)=>args.join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
+function render(){renderList();portraits()}
+function renderList(){
+ if(loading)return
+ let list=db.people.filter(p=>match(name(p),p.maiden_name,p.nickname,p.birth_place))
+ if(tab===1)return timeline()
+ if(tab===3)return archive()
+ if(!db.people.length)return empty(token?'Start your family tree':'Our family archive',token?'Add one relative, then open their profile to connect parents, partners and children.':'Family stories will appear here as they are published.',token?btn('Add first person','editPerson()','green'):'')
+ if(!list.length)return empty('No matches','Try another name or place.')
+ if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(card).join('')+'</div>';return}
+ tree()
+}
+function tree(){
+ if(!person(focusId))focusId=db.people[0].id
+ const depths=new Map([[focusId,0]]),queue=[focusId]
+ for(const id of queue)for(const r of db.relationships){
+ if(![r.person_id,r.related_person_id].includes(id))continue
+ const oid=other(r,id);if(!person(oid)||depths.has(oid))continue
+ depths.set(oid,depths.get(id)+(spouse(r)?0:id===r.person_id?1:-1));queue.push(oid)}
+ const rows=[...new Set(depths.values())].sort((a,b)=>a-b),rest=db.people.filter(p=>!depths.has(p.id))
+ content.innerHTML='<div class=scroll id=sc><div id=canvas><svg id=links></svg>'+rows.map(d=>'<div class=tier>'+queue.filter(id=>depths.get(id)===d).map(id=>card(person(id))).join('')+'</div>').join('')+'</div></div><center class=muted>Solid lines connect parents and children · Dashed lines connect partners</center>'+(rest.length?'<h3 style="margin-top:32px">Other branches</h3><div class=grid>'+rest.map(card).join('')+'</div>':'')
+ const el=$('canvas'),w=el.offsetWidth,h=el.offsetHeight,L=$('links');L.setAttribute('width',w);L.setAttribute('height',h)
+ const pos=id=>{let c=el.querySelector('[data-id="'+id+'"]');return [c.offsetLeft+c.parentNode.offsetLeft+c.offsetWidth/2,c.parentNode.offsetTop+c.offsetHeight/2,c.offsetHeight/2]}
+ for(let r of db.relationships){if(!depths.has(r.person_id)||!depths.has(r.related_person_id))continue
+ let [x,y,a]=pos(r.person_id),[u,v,b]=pos(r.related_person_id),m=(y+v)/2,s=Math.sign(v-y)
+ let path=y===v?'M'+x+' '+(y-a)+'v-15H'+u+'V'+(v-b):'M'+x+' '+(y+s*a)+'V'+m+'H'+u+'V'+(v-s*b)
+ L.innerHTML+='<path d="'+path+'" '+(spouse(r)?'stroke-dasharray="5 4"':'')+'/>'
+ }
+ el.style.zoom=scale;let [x,y]=pos(focusId);$('sc').scrollLeft=x*scale-$('sc').clientWidth/2;$('sc').scrollTop=y*scale-$('sc').clientHeight/2
+}
+function zoom(f){scale=f?Math.max(.25,Math.min(2,scale*f)):Math.min(1,$('sc')?.clientWidth/$('canvas')?.offsetWidth||1);search.value='';render()}
+function linked(t,id){return db[t+'_people'].filter(r=>r[t+'_id']===id).map(r=>r.person_id)}
+function timeline(){
+ let events=db.events.map(e=>({...e,ids:linked('event',e.id)}))
+ for(let p of db.people)for(let k of ['birth','death'])if(year(p,k)&&!(k==='death'&&p.is_living))events.push({title:name(p)+(k==='birth'?' is born':' dies'),event_date:p[k+'_date'],event_year:year(p,k),location:p[k+'_place'],ids:[p.id]})
+ events=events.filter(e=>(!filter||e.ids.includes(filter))&&match(e.title,e.description,e.location,e.category,year(e,'event'),...e.ids.map(i=>name(person(i))))).sort((a,b)=>(+year(a,'event')||99999)-(+year(b,'event')||99999)||(a.event_date||'').localeCompare(b.event_date||''))
+ if(!events.length)return empty('No events yet','Try changing the filters. Birth and death dates appear automatically.')
+ content.innerHTML=events.map(e=>'<div class=event><div class=year>'+esc(year(e,'event')||'—')+'</div><div class=stem><article class=box><h3>'+esc(e.title)+'</h3><small>'+esc([e.event_date,e.location,e.category].filter(Boolean).join(' · '))+'</small><div class=copy>'+esc(e.description)+'</div><div class=row>'+e.ids.map(chip).join('')+'</div>'+(token&&e.id?btn('Edit event',"editEvent('"+e.id+"')",'outline'):'')+'</article></div></div>').join('')
+}
+let photos=new Map()
+function releasePhotos(){for(const src of photos.values())URL.revokeObjectURL(src);photos.clear()}
+async function portraits(){
+ if(!token||loading)return
+ const n=epoch
+ for(const card of content.querySelectorAll('.card[data-id]')){
+ if(n!==epoch||!token||!card.isConnected)return
+ const m=db.media.find(m=>m.media_type==='portraits'&&linked('media',m.id).includes(card.dataset.id))
+ if(!m)continue
+ try{
+ if(!photos.has(m.id)){
+ const b=await request('/storage/v1/object/authenticated/'+pathFor(m.file_path),'GET',undefined,{},true)
+ if(n!==epoch||!token)return
+ if(!/^image\/(png|jpeg|webp)$/.test(b.type))continue
+ if(!photos.has(m.id))photos.set(m.id,URL.createObjectURL(b))
+ }
+ const img=new Image();img.alt='';img.className='avatar';img.src=photos.get(m.id);card.querySelector('.avatar').replaceWith(img)
+ }catch{}
+ }
+}
+function profile(id){
+ let p=person(id);if(!p)return
+ let links=db.relationships.filter(r=>[r.person_id,r.related_person_id].includes(id)).map(r=>'<div class="row spread">'+chip(other(r,id))+'<small>'+esc(spouse(r)?r.relationship_type:r.person_id===id?'child':r.relationship_type.replace('_',' '))+'</small>'+(token?btn('Unlink',"remove('relationships','"+r.id+"')",'danger'):'')+'</div>').join('')
+ modal('<div class=eyebrow>Family record</div><h2>'+esc(name(p))+'</h2><div>'+life(p)+'</div><p class=muted>'+esc([p.birth_place&&'Born in '+p.birth_place,p.occupation].filter(Boolean).join(' · '))+'</p><p class=copy>'+esc(p.biography)+'</p><div class=row>'+btn('Center tree',"focusId='"+id+"';go(0)",'green')+btn('Life events',"go(1);filter='"+id+"';draw()",'outline')+'</div><h3>Family</h3>'+ (links||'<p>No connections yet.</p>')+(token?'<div class=row>'+btn('Link relative',"linkPerson('"+id+"')",'outline')+btn('Edit person',"editPerson('"+id+"')",'outline')+btn('Add event',"editEvent(null,'"+id+"')",'outline')+'</div><small>'+(p.is_public&&!p.is_living?'Marked for publication':'Private record')+'</small>'+db.media.filter(m=>linked('media',m.id).includes(id)).map(m=>'<div>'+btn(m.title,"viewFile('"+m.id+"')",'chip')+'</div>').join(''):''))
+}
+function field(k,label,v='',type='text',required=false){
+ let attr=' name="'+k+'" '+(required?'required':'')
+ return '<label>'+ (type==='checkbox'?'<input type=checkbox '+attr+(v?' checked':'')+'> '+label:label+(type==='area'?'<textarea '+attr+'>'+esc(v)+'</textarea>':'<input type="'+type+'" '+attr+' value="'+esc(v)+'">'))+'</label>'
+}
+function form(title,html,action,label='Save',extra=''){
+ modal('<h2>'+title+'</h2><form>'+html+'<button class=green>'+label+'</button></form>'+extra)
+ let f=dlg.querySelector('form')
+ f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;let b=f.querySelector('button');b.disabled=true;$('alert').textContent='';try{if(token)await renew();let d=Object.fromEntries(new FormData(f));for(let k in d)if(typeof d[k]==='string')d[k]=d[k].trim()||null;await action(d,f);dlg.close();search.value='';await load()}catch(e){fail(e)}finally{busy=false;b.disabled=false}}
+}
+function login(){
+ form('Editor sign in',field('email','Email','','email',true)+field('password','Password','','password',true)+'<small>Use your archive login. Refreshing the page signs you out.</small>',async(d,f)=>{session(await request('/auth/v1/token?grant_type=password','POST',{email:d.email,password:f.elements.password.value}));tab=0;filter=''},'Sign in')
+}
+$('login').onclick=async()=>{if(!token)return login();let done=request('/auth/v1/logout?scope=local','POST').catch(()=>{});releasePhotos();token=refresh=focusId=filter='';tab=0;search.value='';dlg.innerHTML='';$('stats').textContent='';$('login').textContent='Editor sign in';await load();await done}
+const write=async(t,d,id)=>{let a=await request('/rest/v1/'+t+(id?'?id=eq.'+id:''),id?'PATCH':'POST',d,{Prefer:'return=representation'});if(!a.length)throw Error('No record saved. Check editor permissions.');return a[0]}
+function delBtn(t,id){return id?btn('Delete record',"remove('"+t+"','"+id+"')",'danger'):''}
+async function remove(t,id){if(busy||!confirm(t==='people'?'Delete this person and all their family connections? This cannot be undone.':'Permanently remove this record or link?'))return
+ try{await renew();await request('/rest/v1/'+t+'?id=eq.'+id,'DELETE');dlg.close();await load()}catch(e){fail(e)}}
+function dates(p,k,label){return field(k+'_date',label+' date',p[k+'_date'],'date')+field(k+'_year',label+' year if exact date unknown',p[k+'_year'],'number')}
+function checkYear(d,k){let y=k+'_year';if(d[k+'_date'])d[y]=+d[k+'_date'].slice(0,4);if(d[y]!=null&&(+d[y]<1||+d[y]>9999))throw Error('Enter a year between 1 and 9999.')}
+function editPerson(id){
+ let p=person(id)||{is_living:true}
+ form(id?'Edit person':'Add person',field('first_name','First name',p.first_name,'text',true)+field('middle_name','Middle name',p.middle_name)+field('last_name','Last name',p.last_name,'text',true)+field('maiden_name','Birth surname',p.maiden_name)+dates(p,'birth','Birth')+field('birth_place','Birthplace',p.birth_place)+field('is_living','Living or status unknown',p.is_living,'checkbox')+dates(p,'death','Death')+field('death_place','Place of death',p.death_place)+field('occupation','Occupation',p.occupation)+field('biography','Biography',p.biography,'area')+field('notes','Private notes',p.notes,'area')+field('is_public','Publish this deceased person',p.is_public,'checkbox')+'<small>Publishing shares names, dates, places, occupation, biography and connections to other published relatives. Review for private information first.</small>',async d=>{
+ if(!d.first_name||!d.last_name)throw Error('Enter a first and last name.')
+ checkYear(d,'birth');checkYear(d,'death');d.is_living=!!d.is_living;d.is_public=!!d.is_public
+ if(d.is_living&&(d.is_public||d.death_year||d.death_place))throw Error('Living or unknown records must be private and have no death details.')
+ if(d.death_year&&(+d.death_year<+d.birth_year||d.birth_date&&d.death_date&&d.birth_date>d.death_date))throw Error('Check the order of the dates.')
+ focusId=(await write('people',d,id)).id
+ },'Save person',delBtn('people',id))
+}
+function linkPerson(id){
+ const p=person(id)
+ if(db.people.length<2)return modal('<h2>Add another person first</h2><p>Then use Link relative on either profile.</p>'+btn('Add person','editPerson()','green'))
+ form('Link a relative','<p>'+esc(name(p))+' is the</p><select name=kind aria-label=Relationship>'+[...types,'child'].map(t=>'<option value="'+t+'">'+t.replace('_',' ')+' of</option>').join('')+'</select><label>Relative<select name=other required>'+db.people.filter(x=>x.id!==id).map(x=>'<option value="'+x.id+'">'+esc(name(x))+' · '+life(x)+'</option>').join('')+'</select></label>',async d=>{
+ let a=id,b=d.other,t=d.kind;if(t==='child'){a=d.other;b=id;t='parent'}
+ if(db.relationships.some(r=>[r.person_id,r.related_person_id].includes(a)&&other(r,a)===b))throw Error('This pair already has a direct connection.')
+ if(!['partner','spouse'].includes(t)){let seen=new Set([b]);for(let v of seen)db.relationships.filter(r=>!spouse(r)&&r.person_id===v).forEach(r=>seen.add(r.related_person_id));if(seen.has(a))throw Error('This link would create a loop in the ancestry.')}
+ await write('relationships',{person_id:a,related_person_id:b,relationship_type:t});focusId=id
+ },'Save connection')
+}
+function checks(ids){return '<fieldset><legend>People involved</legend>'+db.people.map(p=>field('tag_'+p.id,esc(name(p))+' · '+life(p),ids.includes(p.id),'checkbox')).join('')+'</fieldset>'}
+function tags(d){let ids=[];for(let k in d)if(k.startsWith('tag_')){ids.push(k.slice(4));delete d[k]}return ids}
+async function associate(t,id,ids){
+ let old=linked(t,id),add=ids.filter(i=>!old.includes(i)),rem=old.filter(i=>!ids.includes(i)),path='/rest/v1/'+t+'_people'
+ if(add.length)await request(path,'POST',add.map(person_id=>({[t+'_id']:id,person_id})))
+ if(rem.length)await request(path+'?'+t+'_id=eq.'+id+'&person_id=in.('+rem.join(',')+')','DELETE')
+}
+function editEvent(id,who){
+ let p=db.events.find(e=>e.id===id)||{}
+ form(id?'Edit event':'Add event',field('title','Title',p.title,'text',true)+dates(p,'event','Event')+field('category','Category',p.category||'Family')+field('location','Location',p.location)+field('description','Story',p.description,'area')+checks(id?linked('event',id):[who])+field('is_public','Publish event with its linked people',p.is_public,'checkbox')+'<small>Only events linked to published deceased people can appear publicly. Check all text for private details.</small>',async d=>{
+ let ids=tags(d),publish=!!d.is_public;checkYear(d,'event')
+ if(!d.title||!d.event_year)throw Error('Enter a title and either a date or a year.')
+ if(publish&&(!ids.length||ids.some(i=>!person(i).is_public||person(i).is_living)))throw Error('For publication link at least one person, all published and deceased.')
+ d.is_public=false;let row=await write('events',d,id);try{await associate('event',row.id,ids);if(publish)await write('events',{is_public:true},row.id)}catch(e){dlg.close();await load();warn('Event saved privately. Review its links before publishing. '+e.message)}
+ },'Save event',delBtn('events',id))
+}
+function archive(){
+ if(!token)return empty('Private archive','Photographs, documents and research citations are available to the editor.',btn('Editor sign in','login()','green'))
+ let a=db.media.filter(m=>match(m.title,m.description,m.media_type,...linked('media',m.id).map(i=>name(person(i))))),b=db.sources.filter(s=>match(s.title,s.citation,s.author,name(person(s.person_id))))
+ if(!a.length&&!b.length)return empty('No matching records','Upload a photograph or PDF, or record a citation for your research.')
+ content.innerHTML='<div class=grid>'+a.map(m=>'<div class=box><div class=eyebrow>'+esc(m.media_type)+'</div><h3>'+esc(m.title)+'</h3><div class=row>'+linked('media',m.id).map(chip).join('')+'</div>'+btn('View file',"viewFile('"+m.id+"')",'outline')+'</div>').join('')+b.map(s=>'<div class=box><div class=eyebrow>Source</div><h3>'+esc(s.title)+'</h3><p class=copy>'+esc(s.citation)+'</p>'+chip(s.person_id)+btn('Edit citation',"source('"+s.id+"')")+'</div>').join('')+'</div>'
+}
+function source(id){let p=db.sources.find(x=>x.id===id)||{};form('Research source',field('title','Title',p.title,'text',true)+field('citation','Citation',p.citation,'area')+field('website_url','Web address',p.website_url,'url')+'<label>Person<select name=person_id><option value="">Unlinked</option>'+options(p.person_id)+'</select></label>'+field('notes','Private notes',p.notes,'area'),d=>write('sources',d,id),'Save source',delBtn('sources',id))}
+const pathFor=s=>s.split('/').map(encodeURIComponent).join('/')
+function upload(){
+ form('Upload privately',field('title','Title','','text',true)+'<label>Folder<select name=media_type>'+['photographs','portraits','newspapers','documents','miscellaneous'].map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>JPEG, PNG, WebP or PDF<input required type=file name=file accept="image/jpeg,image/png,image/webp,application/pdf"></label>'+field('description','Description','','area')+checks([])+field('bucket','Private bucket ID (exact spelling)',bucket,'text',true),async d=>{
+ let file=d.file,ids=tags(d),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[file.type]
+ if(d.media_type==='portraits'&&(ids.length!==1||ext==='pdf'))throw Error('A portrait needs an image and exactly one person selected.')
+ if(!ext||!d.bucket||!d.title)throw Error('Check title, file type and bucket ID.')
+ bucket=d.bucket;delete d.bucket;delete d.file;let path=d.media_type+'/'+crypto.randomUUID()+'.'+ext
+ d.file_path=bucket+'/'+path
+ await request('/storage/v1/object/'+pathFor(d.file_path),'POST',file,{'Content-Type':file.type})
+ let row
+ try{row=await write('media',d);await associate('media',row.id,ids)}catch(e){dlg.close();await load();warn('File stored at '+d.file_path+'. Check its record and tags before retrying. '+e.message)}
+ },'Upload file')
+}
+let blobURL
+function clearBlob(){if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null}
+dlg.addEventListener('close',clearBlob)
+async function viewFile(id){
+ let m=db.media.find(m=>m.id===id);modal('<h2>'+esc(m.title)+'</h2><p class=copy>'+esc(m.description)+'</p><div id=preview>Loading…</div>')
+ let target=$('preview')
+ try{await renew();let file=await request('/storage/v1/object/authenticated/'+pathFor(m.file_path),'GET',undefined,{},true);if(!dlg.open||!target.isConnected)return;clearBlob();blobURL=URL.createObjectURL(file);target.innerHTML=(/^image\/(png|jpeg|webp)$/.test(file.type)?'<img class=preview alt="Archive photograph" src="'+blobURL+'">':'')+'<p><a download="'+esc(m.file_path.split('/').pop())+'" href="'+blobURL+'">Download file</a></p>'}catch(e){target.textContent=e.message}
+}
+let pan
+content.addEventListener('pointerdown',e=>{const el=e.target.closest('.scroll');if(el&&e.pointerType==='mouse'&&e.button===0)pan=[el,e.clientX,e.clientY,el.scrollLeft,el.scrollTop]})
+content.addEventListener('pointermove',e=>{if(!pan||!e.buttons)return;let [el,x,y,a,b]=pan;if(Math.hypot(e.clientX-x,e.clientY-y)>5){el.setPointerCapture(e.pointerId);el.scrollLeft=a+x-e.clientX;el.scrollTop=b+y-e.clientY}})
+window.addEventListener('pointerup',()=>pan=null)
+search.oninput=render
+load()
+</script></html>

@@ -2,6 +2,22 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#193e33;font:16px/1.5 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:none;background:transparent;padding:9px 14px;border-radius:8px}button:hover{background:#af9b7130}header,nav,.row,.brand,.bar,.chip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#163e33;color:ivory;justify-content:space-between;padding:12px 4%}.brand{font:31px Georgia;color:#fff9e8}.brand svg{width:42px;height:46px;stroke:#e3c487;fill:none;stroke-width:2}nav{gap:4px}nav button{font-size:15px}.on{background:#ffffff20;color:#ffe4aa}.outline{border:1px solid #bdb597}.green{background:#194b3d;color:white}.green:hover{background:#316454}.danger{color:#973d2f}.hero{text-align:center;padding:38px 10px 26px;background:linear-gradient(#f1eddf,#f8f6ee)}h1,h2,h3{font:normal 42px/1.2 Georgia;margin:0 0 10px;letter-spacing:-.9px}h2{font-size:30px}h3{font-size:23px;letter-spacing:-.25px}small,.muted,.subtitle{font-size:14px;color:#65695e}.eyebrow{text-transform:uppercase;letter-spacing:2.2px;font-size:12px;color:#836339;font-weight:650;margin-bottom:12px}.bar{max-width:1150px;margin:0 auto;padding:12px 20px;justify-content:space-between}input,select,textarea{border:1px solid #d2cdbc;background:#fffef9;border-radius:8px;padding:10px;width:100%;min-width:0}textarea{min-height:100px}#search{width:min(275px,100%)}.surface{background:radial-gradient(#c2b99e70 .8px,transparent 1px) center/19px 19px;min-height:55vh;padding:22px 0 50px;border-top:1px solid #e2dece}#content{max-width:1140px;margin:auto;padding:0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px}.card,.box,dialog{border:1px solid #dbd5c5;border-radius:14px;background:#fffef9;box-shadow:0 4px 12px #36321b0a}.card{display:flex;align-items:center;text-align:left;gap:15px;padding:18px;width:100%;overflow-wrap:anywhere}.card:hover,.box button:hover{background:#f3efdf}.card b{font:21px Georgia;display:block;margin-bottom:5px}.avatar{display:inline-grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;background:#e5e9dc;color:#345844;outline:1px solid #bba277;outline-offset:2px;font:24px Georgia;object-fit:cover}.box{padding:22px;overflow-wrap:anywhere}.empty{text-align:center;max-width:520px;margin:38px auto;padding:34px}.empty p{color:#62695e}.empty svg{width:128px;stroke:#967441;fill:none;stroke-width:1.4}.tier{display:flex;justify-content:center;gap:16px;position:relative}.tier .card{width:222px;min-height:106px}.tier+.tier{margin-top:72px}.tier .card.active{border:2px solid #356653;background:#eef1e6}#canvas{position:relative;width:max-content;margin:auto;padding:24px 14px}#links{position:absolute;inset:0;pointer-events:none;stroke:#a58b58;stroke-width:1.8;fill:none}.scroll{overflow:auto;max-height:70vh;cursor:grab;touch-action:auto}.event{display:grid;grid-template-columns:85px 1fr;max-width:790px;margin:auto}.year{font:25px Georgia;color:#855e32;padding-top:18px}.stem{padding:0 0 24px 25px;border-left:1px solid #ac9364;position:relative;min-width:0}.stem:before{content:'';position:absolute;left:-6px;top:24px;width:11px;height:11px;border-radius:100%;background:#96763d}.chip{border:1px solid #ddd4bf;padding:5px 10px;font-size:14px}.row{margin:12px 0}.spread{justify-content:space-between}.copy{white-space:pre-line;overflow-wrap:anywhere}.notice{padding:10px 5%;background:#eee4ca;text-align:center;font-size:14px}.notice:empty{display:none}dialog{width:min(560px,95vw);max-height:90dvh;padding:26px;color:inherit}dialog::backdrop{background:#0c261ec2}.close{float:right;font-size:24px;padding:0 8px}label{display:block;margin:12px 0;font-size:14px}label input,label select,label textarea{display:block;margin-top:4px;font-size:16px}input[type=checkbox]{width:auto;display:inline;accent-color:#194b3d}fieldset{border:1px solid #ddd5c3;max-height:180px;overflow:auto}form button.green{width:100%;margin-top:12px}button:disabled{opacity:.55}footer{text-align:center;padding:18px;color:#626859;font-size:14px}.preview{width:100%;max-height:300px;object-fit:contain}.tools{display:flex;gap:6px;align-items:center}.tools button{border:1px solid #d4cebc;background:#fffef9}#alert{color:#973d2f}
 @media(max-width:760px){header{gap:8px;padding:10px 12px}nav{order:3;width:100%;justify-content:space-between}nav button{font-size:14px;padding:8px 5px}.brand{font-size:25px}h1{font-size:34px}.hero{padding:25px 5px 18px}.bar{padding:10px}.event{grid-template-columns:53px 1fr}.year{font-size:19px}.stem{padding-left:13px}.box{padding:16px}#search{width:100%}.grid{gap:10px}.tier .card{width:190px;padding:12px}.avatar{width:48px;height:48px}.card b{font-size:18px}}
+.chartbar,.chartfoot,.relatives{justify-content:center;text-align:center;margin:0 auto 16px}
+.chartbar select{width:auto}.modes{gap:2px;background:#fffdf7;padding:3px;border:1px solid #ddd6c5;border-radius:11px}
+.chartfoot{font-size:14px;color:#516459;margin-top:12px}
+#stage{margin:auto;overflow:hidden;user-select:none}
+.sector{cursor:pointer;outline:none}
+.sector:hover path,.sector:focus path,.sector:hover circle,.sector:focus circle{stroke:#986121;stroke-width:4}
+.twig{position:absolute;width:210px}
+.twig .card{height:106px;gap:10px;padding:10px;overflow:auto}
+.twig .card.active{background:#19483b;color:white}
+.twig .card.active small{color:#fff6dd}
+.twig .card b{font-size:17px;line-height:1.1}
+.twig .avatar{width:35px;height:35px;font-size:15px}
+body:has(#diagram) .hero{padding:12px 0 4px}
+body:has(#diagram) h1{font-size:34px;margin:0}
+body:has(#diagram) .surface{padding-top:12px}
+@media(max-width:760px){.chartbar{gap:6px}.chartbar button,.chartbar select{font-size:13px;padding:8px}.chartfoot{font-size:12px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 46 46"><path d="M10 42Q23 42 23 29V5M36 42Q23 42 23 29M23 34L5 19M23 34L41 19M23 24L11 11M23 24L35 11M15 27V17M31 27V17M17 18V8M29 18V8M11 24H3M35 24H43"/><circle cx="23" cy="4" r="2"/></svg>Kinfolk</div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><div class=eyebrow>Holyoke · Colorado</div><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -68,25 +84,96 @@ function renderList(){
  if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(card).join('')+'</div>';return}
  tree()
 }
+let view='fan',limits={fan:innerWidth<600?3:5,branches:innerWidth<600?2:4}
+const slot=p=>Number(p.notes?.match(/IMG_8365\.webp, position (\d+)\./)?.[1])||Infinity
 function tree(){
- if(!person(focusId))focusId=db.people[0].id
- const depths=new Map([[focusId,0]]),queue=[focusId]
- for(const id of queue)for(const r of db.relationships){
- if(![r.person_id,r.related_person_id].includes(id))continue
- const oid=other(r,id);if(!person(oid)||depths.has(oid))continue
- depths.set(oid,depths.get(id)+(spouse(r)?0:id===r.person_id?1:-1));queue.push(oid)}
- const rows=[...new Set(depths.values())].sort((a,b)=>a-b),rest=db.people.filter(p=>!depths.has(p.id))
- content.innerHTML='<div class=scroll id=sc><div id=canvas><svg id=links></svg>'+rows.map(d=>'<div class=tier>'+queue.filter(id=>depths.get(id)===d).map(id=>card(person(id))).join('')+'</div>').join('')+'</div></div><center class=muted>Solid lines connect parents and children · Dashed lines connect partners</center>'+(rest.length?'<h3 style="margin-top:32px">Other branches</h3><div class=grid>'+rest.map(card).join('')+'</div>':'')
- const el=$('canvas'),w=el.offsetWidth,h=el.offsetHeight,L=$('links');L.setAttribute('width',w);L.setAttribute('height',h)
- const pos=id=>{let c=el.querySelector('[data-id="'+id+'"]');return [c.offsetLeft+c.parentNode.offsetLeft+c.offsetWidth/2,c.parentNode.offsetTop+c.offsetHeight/2,c.offsetHeight/2]}
- for(let r of db.relationships){if(!depths.has(r.person_id)||!depths.has(r.related_person_id))continue
- let [x,y,a]=pos(r.person_id),[u,v,b]=pos(r.related_person_id),m=(y+v)/2,s=Math.sign(v-y)
- let path=y===v?'M'+x+' '+(y-a)+'v-15H'+u+'V'+(v-b):'M'+x+' '+(y+s*a)+'V'+m+'H'+u+'V'+(v-s*b)
- L.innerHTML+='<path d="'+path+'" '+(spouse(r)?'stroke-dasharray="5 4"':'')+'/>'
+ const byId=new Map(db.people.map(p=>[p.id,p])),up=new Map(),down=new Map()
+ function add(map,a,b){if(!map.has(a))map.set(a,[]);if(!map.get(a).includes(b))map.get(a).push(b)}
+ for(const r of db.relationships)if(!spouse(r)&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
+  add(up,r.related_person_id,r.person_id);add(down,r.person_id,r.related_person_id)
  }
- el.style.zoom=scale;let [x,y]=pos(focusId);$('sc').scrollLeft=x*scale-$('sc').clientWidth/2;$('sc').scrollTop=y*scale-$('sc').clientHeight/2
+ const order=(a,b)=>slot(byId.get(a))-slot(byId.get(b))||name(byId.get(a)).localeCompare(name(byId.get(b)))
+ for(const a of up.values())a.sort(order)
+ // Find the center from the two innermost fan entries, without embedding personal data.
+ const home=db.people.find(p=>up.get(p.id)?.some(id=>slot(byId.get(id))===2)&&up.get(p.id)?.some(id=>slot(byId.get(id))===3))
+ const start=home||db.people.find(p=>up.has(p.id)&&!down.has(p.id))||db.people[0]
+ if(!byId.has(focusId))focusId=start.id
+ let depth=1,extra=false
+ function build(id,d=1,path=[]){
+  depth=Math.max(depth,d)
+  let ids=(up.get(id)||[]).filter(v=>!path.includes(v)&&v!==id)
+  if(ids.length>2)extra=true
+  return {p:byId.get(id),d,kids:d<7?ids.slice(0,8).map(v=>build(v,d+1,[...path,id])):[]}
+ }
+ const root=build(focusId),fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
+ const related=db.relationships.filter(r=>spouse(r)&&[r.person_id,r.related_person_id].includes(focusId)).map(r=>other(r,focusId)).filter(id=>byId.has(id))
+ const jump=id=>btn(name(byId.get(id)),"recenter('"+id+"')",'chip')
+ content.innerHTML='<div class="row chartbar"><div class="row modes">'+btn('Fan chart',"switchTree('fan')",fan?'green':'')+btn('Branches',"switchTree('branches')",fan?'':'green')+'</div>'+
+ (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
+ (focusId!==start.id?btn('Reset focus',"recenter('"+start.id+"')",'outline'):'')+'</div>'+
+ '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'+
+ (children.length&&fan&&levels>1?'<div class="row relatives">Children '+children.map(jump).join('')+'</div>':'')+(related.length?'<div class="row relatives">Partners '+related.map(jump).join('')+'</div>':'')
+ if(fan&&levels>1)drawFan(root,levels)
+ else drawBranches(root,levels,children)
+ sizeChart()
 }
-function zoom(f){scale=f?Math.max(.25,Math.min(2,scale*f)):Math.min(1,$('sc')?.clientWidth/$('canvas')?.offsetWidth||1);search.value='';render()}
+function recenter(id){focusId=id;scale=1;go(0)}
+function switchTree(mode){view=mode;scale=1;render()}
+function drawFan(root,levels){
+ const R=108+(levels-1)*150,X=R+8,Y=X,pt=(r,a)=>[X+r*Math.cos(a),Y-r*Math.sin(a)]
+ const colors=[['#a9cbbb','#c2dbce','#d4e7dc','#e3eee5','#cedfd3','#e4eee5'],['#e6bc8f','#efd2ad','#f4dfc4','#f8ebd7','#f1dcc2','#faf0dd']]
+ let markup=''
+ function label(p,x,y,angle,width,h,center=false){
+  const lines=[p.first_name+(p.middle_name?' '+p.middle_name:''),[p.last_name,p.suffix].filter(Boolean).join(' '),life(p)]
+  const size=Math.min(center?22:19,h/4.2,width/(.55*Math.max(...lines.map(s=>s.length))))
+  return '<g transform="translate('+x+' '+y+') rotate('+angle+')" text-anchor="middle" fill="'+(center?'#fffaf0':'#173e33')+'" style="pointer-events:none">'+lines.map((s,i)=>'<text y="'+((i-1)*size*1.23+size*.32)+'" font-family="'+(i===2?'system-ui':'Georgia')+'" font-size="'+(i===2?size*.73:size)+'" '+(i===1?'font-weight="bold"':'')+'>'+esc(s)+'</text>').join('')+'</g>'
+ }
+ function wrap(p,shape,txt){
+  if(!p)return '<path d="'+shape+'" fill="#ece9de" stroke="#faf8f0" stroke-width="3"/>'
+  return '<g class=sector tabindex="0" role="button" aria-label="'+esc(name(p)+' '+life(p))+'" onclick="profile(\''+p.id+'\')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.onclick()}"><title>'+esc(name(p)+' · '+life(p))+'</title>'+shape+txt+'</g>'
+ }
+ function ring(node,d,i){
+  if(d>=levels)return
+  const n=2**d,step=Math.PI/n,a=Math.PI-i*step,b=a-step,mid=(a+b)/2,r=108+(d-1)*150,t=r+150
+  const path='M'+pt(r,a)+'L'+pt(t,a)+'A'+t+' '+t+' 0 0 1 '+pt(t,b)+'L'+pt(r,b)+'A'+r+' '+r+' 0 0 0 '+pt(r,a)+'Z'
+  const p=node?.p,radial=d>=3,deg=90-mid*180/Math.PI,pos=pt(r+75,mid)
+  markup+=p?wrap(p,'<path d="'+path+'" fill="'+colors[+(i>=n/2)][d-1]+'" stroke="#fffdf6" stroke-width="3"/>',label(p,...pos,radial?deg+(deg<0?90:-90):deg,radial?137:Math.min(205,(r+26)*step-14),radial?r*step-5:116)):wrap(null,path)
+  split(node,d+1,i*2)
+ }
+ function split(node,d,i){
+  let kids=node?.kids||[],right=kids.length===1&&Number.isFinite(slot(kids[0].p))&&slot(kids[0].p)%2===1
+  ring(right?null:kids[0],d,i);ring(right?kids[0]:kids[1],d,i+1)
+ }
+ split(root,1,0)
+ markup+=wrap(root.p,'<circle cx="'+X+'" cy="'+Y+'" r="105" fill="#17483b"/>',label(root.p,X,Y,0,175,140,true))
+ $('stage').innerHTML='<svg id=diagram width="'+2*X+'" height="'+(Y+110)+'" viewBox="0 0 '+2*X+' '+(Y+110)+'">'+markup+'</svg>'
+}
+function drawBranches(root,levels,children){
+ let count=0,nodes=[],lines=[]
+ function place(node){
+  const kids=node.d<levels?node.kids:[]
+  kids.forEach(place)
+  node.x=kids.length?(kids[0].x+kids.at(-1).x)/2:112+count++*224
+  node.y=62+(levels-node.d)*148
+  nodes.push(node)
+  kids.forEach(k=>connect(k,node))
+ }
+ function connect(k,n){lines.push('<path d="M'+k.x+' '+k.y+'V'+(k.y+74)+'H'+n.x+'V'+n.y+'"/>')}
+ place(root)
+ const width=Math.max(children.length,count)*224,shift=(width-count*224)/2
+ children.forEach((id,i)=>{const c={p:person(id),x:112+i*224+(count-children.length)*112,y:root.y+148};nodes.push(c);connect(root,c)})
+ $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(root.y+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%"><g transform="translate('+shift+' 0)">'+lines.join('')+'</g></svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x+shift-105)+'px;top:'+(n.y-53)+'px">'+card(n.p)+'</div>').join('')+'</div>'
+}
+function sizeChart(){
+ const sc=$('sc'),stage=$('stage'),el=$('diagram');if(!el)return
+ const w=el.getBoundingClientRect().width,h=el.getBoundingClientRect().height
+ const ratio=Math.min(1,sc.clientWidth/w)*scale;sc.style.maxHeight=scale<=1?"none":"75vh"
+ stage.style.width=w*ratio+'px';stage.style.height=h*ratio+'px'
+ stage.style.transform='none';el.style.transformOrigin='0 0';el.style.transform='scale('+ratio+')'
+ sc.scrollLeft=(stage.offsetWidth-sc.clientWidth)/2;sc.scrollTop=Math.max(0,(stage.offsetHeight-sc.clientHeight)/2)
+}
+function zoom(f){scale=f?Math.max(.6,Math.min(16,scale*f)):1;search.value='';render()}
+window.addEventListener('resize',()=>{if($('diagram'))render()})
 function linked(t,id){return db[t+'_people'].filter(r=>r[t+'_id']===id).map(r=>r.person_id)}
 function timeline(){
  let events=db.events.map(e=>({...e,ids:linked('event',e.id)}))
@@ -118,7 +205,7 @@ async function portraits(){
 function profile(id){
  let p=person(id);if(!p)return
  let links=db.relationships.filter(r=>[r.person_id,r.related_person_id].includes(id)).map(r=>'<div class="row spread">'+chip(other(r,id))+'<small>'+esc(spouse(r)?r.relationship_type:r.person_id===id?'child':r.relationship_type.replace('_',' '))+'</small>'+(token?btn('Unlink',"remove('relationships','"+r.id+"')",'danger'):'')+'</div>').join('')
- modal('<div class=eyebrow>Family record</div><h2>'+esc(name(p))+'</h2><div>'+life(p)+'</div><p class=muted>'+esc([p.birth_place&&'Born in '+p.birth_place,p.occupation].filter(Boolean).join(' · '))+'</p><p class=copy>'+esc(p.biography)+'</p><div class=row>'+btn('Center tree',"focusId='"+id+"';go(0)",'green')+btn('Life events',"go(1);filter='"+id+"';draw()",'outline')+'</div><h3>Family</h3>'+ (links||'<p>No connections yet.</p>')+(token?'<div class=row>'+btn('Link relative',"linkPerson('"+id+"')",'outline')+btn('Edit person',"editPerson('"+id+"')",'outline')+btn('Add event',"editEvent(null,'"+id+"')",'outline')+'</div><small>'+(p.is_public&&!p.is_living?'Marked for publication':'Private record')+'</small>'+db.media.filter(m=>linked('media',m.id).includes(id)).map(m=>'<div>'+btn(m.title,"viewFile('"+m.id+"')",'chip')+'</div>').join(''):''))
+ modal('<div class=eyebrow>Family record</div><h2>'+esc(name(p))+'</h2><div>'+life(p)+'</div><p class=muted>'+esc([p.birth_place&&'Born in '+p.birth_place,p.occupation].filter(Boolean).join(' · '))+'</p><p class=copy>'+esc(p.biography)+'</p><div class=row>'+btn('Center tree',"recenter('"+id+"')",'green')+btn('Life events',"go(1);filter='"+id+"';draw()",'outline')+'</div><h3>Family</h3>'+ (links||'<p>No connections yet.</p>')+(token?'<div class=row>'+btn('Link relative',"linkPerson('"+id+"')",'outline')+btn('Edit person',"editPerson('"+id+"')",'outline')+btn('Add event',"editEvent(null,'"+id+"')",'outline')+'</div><small>'+(p.is_public&&!p.is_living?'Marked for publication':'Private record')+'</small>'+db.media.filter(m=>linked('media',m.id).includes(id)).map(m=>'<div>'+btn(m.title,"viewFile('"+m.id+"')",'chip')+'</div>').join(''):''))
 }
 function field(k,label,v='',type='text',required=false){
  let attr=' name="'+k+'" '+(required?'required':'')

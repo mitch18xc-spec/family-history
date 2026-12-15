@@ -46,13 +46,25 @@ async function request(path,method='GET',body,headers={},raw=false){
 function session(s){token=s.access_token;refresh=s.refresh_token;expires=Date.now()+s.expires_in*1000}
 async function renew(){if(!token)throw Error('Please sign in.');if(Date.now()>expires-60000)session(await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:refresh}))}
 async function all(t){let a=[];while(true){let b=await request('/rest/v1/'+t+'?select=*&order='+(t==='event_people'?'event_id,person_id':t==='media_people'?'media_id,person_id':'id')+'&limit=500&offset='+a.length);a.push(...b);if(b.length<500)return a}}
+// Resolve default profiles only in the private editor. Keep names and raw IDs out of the site.
+const centerKeys=['6e04358a417cd7bd6c79ce3095c516ece82c147bd8153be7afa7b019a2937953', '9119e33e0517cf1dab6ed6c14e1f52aa9aff71a371594f78db7cbd45d5c7f79a']
+async function identify(p){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p.id))
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+let defaultPair=[]
 async function load(){
+ defaultPair=[]
+
  const n=++epoch;loading=true;warn();content.textContent='Opening archive…';$('buttons').innerHTML='';db=Object.fromEntries(tables.map(t=>[t,[]]))
  try{
  let data
  if(token){await renew();data=Object.fromEntries(await Promise.all(tables.map(async t=>[t,await all(t)])))}
  else data=(await request('/rest/v1/family_public_archive?select=*'))[0]
  if(n!==epoch)return
+ const keys=token&&globalThis.crypto?.subtle?await Promise.all(data.people.map(identify)):[]
+ if(n!==epoch)return
+ defaultPair=centerKeys.map(key=>data.people[keys.indexOf(key)]?.id).filter(Boolean)
  Object.assign(db,data);db.people.sort((a,b)=>name(a).localeCompare(name(b)))
  }catch(e){if(n!==epoch)return;warn(!token&&[401,403,404].includes(e.status)?'Public collection is not enabled yet. Editors can sign in.':'Could not load the archive. '+e.message);if(token){content.textContent='Reload the page and sign in again before editing.';return}}
  loading=false;draw()
@@ -70,7 +82,7 @@ function draw(){
 }
 function options(v){return db.people.map(p=>'<option value="'+p.id+'" '+(p.id===v?'selected':'')+'>'+esc(name(p))+' · '+life(p)+'</option>').join('')}
 function chip(id){return person(id)?btn(name(person(id)),"profile('"+id+"')",'chip'):''}
-function card(p){return '<button data-id="'+p.id+'" class="card '+(p.id===focusId?'active':'')+'" onclick="profile(\''+p.id+'\')"><span class=avatar>'+esc((p.first_name[0]+p.last_name[0]).toUpperCase())+'</span><span><b>'+esc(name(p))+'</b><small>'+life(p)+'</small></span></button>'}
+function card(p,highlight=false){return '<button data-id="'+p.id+'" class="card '+(p.id===focusId||highlight===true?'active':'')+'" onclick="profile(\''+p.id+'\')"><span class=avatar>'+esc((p.first_name[0]+p.last_name[0]).toUpperCase())+'</span><span><b>'+esc(name(p))+'</b><small>'+life(p)+'</small></span></button>'}
 function empty(title,copy,action=''){content.innerHTML='<section class="box empty"><svg viewBox="0 0 130 62"><path d="M65 59V35M65 35L34 15M65 35L96 15M34 15L10 32M96 15L120 32"/>'+[[65,51],[34,14],[96,14],[10,32],[120,32]].map(([x,y])=>'<circle fill="#faf6ed" cx="'+x+'" cy="'+y+'" r="8"/>').join('')+'</svg><h2>'+title+'</h2><p>'+copy+'</p>'+action+'</section>'}
 const match=(...args)=>args.join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
 function render(){renderList();portraits()}
@@ -97,20 +109,24 @@ function tree(){
  // Find the center from the two innermost fan entries, without embedding personal data.
  const home=db.people.find(p=>up.get(p.id)?.some(id=>slot(byId.get(id))===2)&&up.get(p.id)?.some(id=>slot(byId.get(id))===3))
  const start=home||db.people.find(p=>up.has(p.id)&&!down.has(p.id))||db.people[0]
- if(!byId.has(focusId))focusId=start.id
+ const parents=up.get(defaultPair[0])||[]
+ const joint=defaultPair.length===2&&parents.length===2&&parents.every(id=>up.get(defaultPair[1])?.includes(id))&&up.get(defaultPair[1]).length===2
+ if(!byId.has(focusId))focusId=joint?'':start.id
+ const pair=joint&&!focusId?defaultPair.map(id=>byId.get(id)):null
  let depth=1,extra=false
  function build(id,d=1,path=[]){
   depth=Math.max(depth,d)
   let ids=(up.get(id)||[]).filter(v=>!path.includes(v)&&v!==id)
   if(ids.length>2)extra=true
-  return {p:byId.get(id),d,kids:d<7?ids.slice(0,8).map(v=>build(v,d+1,[...path,id])):[]}
+  return {p:byId.get(id),d,kids:d<8?ids.slice(0,8).map(v=>build(v,d+1,[...path,id])):[]}
  }
- const root=build(focusId),fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
+ const root=build(pair?pair[0].id:focusId),fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
+ root.pair=pair
  const related=db.relationships.filter(r=>spouse(r)&&[r.person_id,r.related_person_id].includes(focusId)).map(r=>other(r,focusId)).filter(id=>byId.has(id))
  const jump=id=>btn(name(byId.get(id)),"recenter('"+id+"')",'chip')
  content.innerHTML='<div class="row chartbar"><div class="row modes">'+btn('Fan chart',"switchTree('fan')",fan?'green':'')+btn('Branches',"switchTree('branches')",fan?'':'green')+'</div>'+
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
- (focusId!==start.id?btn('Reset focus',"recenter('"+start.id+"')",'outline'):'')+'</div>'+
+ ((joint?!pair:focusId!==start.id)?btn('Reset focus',"recenter('')",'outline'):'')+'</div>'+
  '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'+
  (children.length&&fan&&levels>1?'<div class="row relatives">Children '+children.map(jump).join('')+'</div>':'')+(related.length?'<div class="row relatives">Partners '+related.map(jump).join('')+'</div>':'')
  if(fan&&levels>1)drawFan(root,levels)
@@ -121,7 +137,7 @@ function recenter(id){focusId=id;scale=1;go(0)}
 function switchTree(mode){view=mode;scale=1;render()}
 function drawFan(root,levels){
  const R=108+(levels-1)*150,X=R+8,Y=X,pt=(r,a)=>[X+r*Math.cos(a),Y-r*Math.sin(a)]
- const colors=[['#a9cbbb','#c2dbce','#d4e7dc','#e3eee5','#cedfd3','#e4eee5'],['#e6bc8f','#efd2ad','#f4dfc4','#f8ebd7','#f1dcc2','#faf0dd']]
+ const colors=[['#a9cbbb','#c2dbce','#d4e7dc','#e3eee5','#cedfd3','#e4eee5','#c4dacf'],['#e6bc8f','#efd2ad','#f4dfc4','#f8ebd7','#f1dcc2','#faf0dd','#efd5b2']]
  let markup=''
  function label(p,x,y,angle,width,h,center=false){
   const lines=[p.first_name+(p.middle_name?' '+p.middle_name:''),[p.last_name,p.suffix].filter(Boolean).join(' '),life(p)]
@@ -145,7 +161,15 @@ function drawFan(root,levels){
   ring(right?null:kids[0],d,i);ring(right?kids[0]:kids[1],d,i+1)
  }
  split(root,1,0)
- markup+=wrap(root.p,'<circle cx="'+X+'" cy="'+Y+'" r="105" fill="#17483b"/>',label(root.p,X,Y,0,175,140,true))
+ if(root.pair){
+  root.pair.forEach((p,i)=>{
+   const top=i===0,cy=Y+(top?-42:42)
+   const path='M'+(X-105)+' '+Y+'a105 105 0 0 '+(top?1:0)+' 210 0Z'
+   const full=[p.first_name,p.last_name].join(' ')
+   const text='<g fill="#fffaf0" text-anchor="middle" pointer-events="none"><text x="'+X+'" y="'+cy+'" font-family="Georgia" font-size="'+Math.min(20,290/full.length)+'">'+esc(full)+'</text><text x="'+X+'" y="'+(cy+19)+'" font-size="13">'+esc(year(p,'birth')?life(p):p.is_living?'Living':'')+'</text></g>'
+   markup+=wrap(p,'<path d="'+path+'" fill="'+(top?'#17483b':'#306352')+'" stroke="#fffaf0" stroke-width="2"/>',text)
+  })
+ }else markup+=wrap(root.p,'<circle cx="'+X+'" cy="'+Y+'" r="105" fill="#17483b"/>',label(root.p,X,Y,0,175,140,true))
  $('stage').innerHTML='<svg id=diagram width="'+2*X+'" height="'+(Y+110)+'" viewBox="0 0 '+2*X+' '+(Y+110)+'">'+markup+'</svg>'
 }
 function drawBranches(root,levels,children){
@@ -155,6 +179,14 @@ function drawBranches(root,levels,children){
   kids.forEach(place)
   node.x=kids.length?(kids[0].x+kids.at(-1).x)/2:112+count++*224
   node.y=62+(levels-node.d)*148
+  if(node===root&&root.pair){
+   root.pair.forEach((p,i)=>{
+    const child={p,x:node.x+(i-.5)*224,y:node.y,highlight:true}
+    nodes.push(child)
+    kids.forEach(k=>connect(k,child))
+   })
+   return
+  }
   nodes.push(node)
   kids.forEach(k=>connect(k,node))
  }
@@ -162,7 +194,7 @@ function drawBranches(root,levels,children){
  place(root)
  const width=Math.max(children.length,count)*224,shift=(width-count*224)/2
  children.forEach((id,i)=>{const c={p:person(id),x:112+i*224+(count-children.length)*112,y:root.y+148};nodes.push(c);connect(root,c)})
- $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(root.y+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%"><g transform="translate('+shift+' 0)">'+lines.join('')+'</g></svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x+shift-105)+'px;top:'+(n.y-53)+'px">'+card(n.p)+'</div>').join('')+'</div>'
+ $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(root.y+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%"><g transform="translate('+shift+' 0)">'+lines.join('')+'</g></svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x+shift-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.highlight)+'</div>').join('')+'</div>'
 }
 function sizeChart(){
  const sc=$('sc'),stage=$('stage'),el=$('diagram');if(!el)return
@@ -219,7 +251,7 @@ function form(title,html,action,label='Save',extra=''){
 function login(){
  form('Editor sign in',field('email','Email','','email',true)+field('password','Password','','password',true)+'<small>Use your archive login. Refreshing the page signs you out.</small>',async(d,f)=>{session(await request('/auth/v1/token?grant_type=password','POST',{email:d.email,password:f.elements.password.value}));tab=0;filter=''},'Sign in')
 }
-$('login').onclick=async()=>{if(!token)return login();let done=request('/auth/v1/logout?scope=local','POST').catch(()=>{});releasePhotos();token=refresh=focusId=filter='';tab=0;search.value='';dlg.innerHTML='';$('stats').textContent='';$('login').textContent='Editor sign in';await load();await done}
+$('login').onclick=async()=>{if(!token)return login();let done=request('/auth/v1/logout?scope=local','POST').catch(()=>{});releasePhotos();defaultPair=[];token=refresh=focusId=filter='';tab=0;search.value='';dlg.innerHTML='';$('stats').textContent='';$('login').textContent='Editor sign in';await load();await done}
 const write=async(t,d,id)=>{let a=await request('/rest/v1/'+t+(id?'?id=eq.'+id:''),id?'PATCH':'POST',d,{Prefer:'return=representation'});if(!a.length)throw Error('No record saved. Check editor permissions.');return a[0]}
 function delBtn(t,id){return id?btn('Delete record',"remove('"+t+"','"+id+"')",'danger'):''}
 async function remove(t,id){if(busy||!confirm(t==='people'?'Delete this person and all their family connections? This cannot be undone.':'Permanently remove this record or link?'))return

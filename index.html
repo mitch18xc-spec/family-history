@@ -18,6 +18,14 @@ body:has(#diagram) .hero{padding:12px 0 4px}
 body:has(#diagram) h1{font-size:34px;margin:0}
 body:has(#diagram) .surface{padding-top:12px}
 @media(max-width:760px){.chartbar{gap:6px}.chartbar button,.chartbar select{font-size:13px;padding:8px}.chartfoot{font-size:12px}}
+.familytoggle,.familykey,.familykey span{display:flex;align-items:center;gap:7px}
+.familytoggle{margin:0;font:15px system-ui;cursor:pointer}
+.familytoggle input{width:17px;height:17px;accent-color:#17483b}
+.familykey{justify-content:center;gap:20px;flex-wrap:wrap;margin:6px auto;font-size:13px}
+.familykey span:before{content:'';width:30px;border-top:2px solid #99743b}
+.familykey span+span:before{border-top:2px dashed #34695b}
+.extended .card{background:#eff5ed;border-color:#92b5a7}
+.extended .card:hover{background:#e1ebdf}
 </style>
 <header><div class=brand><svg viewBox="0 0 46 46"><path d="M10 42Q23 42 23 29V5M36 42Q23 42 23 29M23 34L5 19M23 34L41 19M23 24L11 11M23 24L35 11M15 27V17M31 27V17M17 18V8M29 18V8M11 24H3M35 24H43"/><circle cx="23" cy="4" r="2"/></svg>Kinfolk</div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><div class=eyebrow>Holyoke · Colorado</div><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -91,7 +99,7 @@ function renderList(){
  if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(card).join('')+'</div>';return}
  tree()
 }
-let view='fan',limits={fan:innerWidth<600?3:5,branches:innerWidth<600?2:4}
+let branchZoom=null,wholeFamily=true,view='fan',limits={fan:innerWidth<600?3:5,branches:4}
 const slot=p=>Number(p.notes?.match(/IMG_8365\.webp, position (\d+)\./)?.[1])||Infinity
 function tree(){
  const byId=new Map(db.people.map(p=>[p.id,p])),up=new Map(),down=new Map()
@@ -129,17 +137,22 @@ function tree(){
  const related=db.relationships.filter(r=>spouse(r)&&[r.person_id,r.related_person_id].includes(focusId)).map(r=>other(r,focusId)).filter(id=>byId.has(id))
  const jump=id=>btn(name(byId.get(id)),"recenter('"+id+"')",'chip')
  content.innerHTML='<div class="row chartbar"><div class="row modes">'+btn('Fan chart',"switchTree('fan')",fan?'green':'')+btn('Branches',"switchTree('branches')",fan?'':'green')+'</div>'+
+ (!fan?'<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>':'')+
  (pair?'<strong class="joint-label">'+pair.map(p=>esc(p.first_name)).join(' &amp; ')+'</strong>':'')+
- (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
+ (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
  '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'+
- (children.length&&fan&&levels>1?'<div class="row relatives">Children '+children.map(jump).join('')+'</div>':'')+(related.length?'<div class="row relatives">Partners '+related.map(jump).join('')+'</div>':'')
+ (children.length&&fan&&levels>1?'<div class="row relatives">Children '+children.map(jump).join('')+'</div>':'')+(related.length&&(fan||!wholeFamily)?'<div class="row relatives">Partners '+related.map(jump).join('')+'</div>':'')
  if(fan&&levels>1)drawFan(root,levels)
+ else if(!fan&&wholeFamily){
+  familyBranches(root,levels,up,down,byId)
+  content.querySelector('.chartfoot').insertAdjacentHTML('afterbegin','<div class="familykey"><span>Parent and child</span><span>Spouse or partner</span></div>')
+ }
  else drawBranches(root,levels,children)
  sizeChart()
 }
-function recenter(id){focusId=id;scale=1;go(0)}
-function switchTree(mode){view=mode;scale=1;render()}
+function recenter(id){focusId=id;branchZoom=null;scale=1;go(0)}
+function switchTree(mode){view=mode;branchZoom=null;scale=1;render()}
 function drawFan(root,levels){
  const R=108+(levels-1)*150,X=R+8,Y=X,pt=(r,a)=>[X+r*Math.cos(a),Y-r*Math.sin(a)]
  const colors=[['#a9cbbb','#c2dbce','#d4e7dc','#e3eee5','#cedfd3','#e4eee5','#c4dacf'],['#e6bc8f','#efd2ad','#f4dfc4','#f8ebd7','#f1dcc2','#faf0dd','#efd5b2']]
@@ -177,6 +190,106 @@ function drawFan(root,levels){
  }else markup+=wrap(root.p,'<circle cx="'+X+'" cy="'+Y+'" r="105" fill="#17483b"/>',label(root.p,X,Y,0,175,140,true))
  $('stage').innerHTML='<svg id=diagram width="'+2*X+'" height="'+(Y+110)+'" viewBox="0 0 '+2*X+' '+(Y+110)+'">'+markup+'</svg>'
 }
+// Begin with the visible pedigree, then follow each ancestor's children.
+// A single node per profile keeps cousins and shared children from repeating.
+function familyBranches(root,levels,up,down,byId){
+ const nodes=new Map(),partners=new Map(),rows=new Map(),step=246
+ const focus=(root.pair||[root.p]).map(p=>p.id)
+ function put(id,row,direct=false){
+  if(nodes.has(id)||!byId.has(id))return
+  const node={id,row,direct,p:byId.get(id),index:nodes.size}
+  nodes.set(id,node)
+  if(!rows.has(row))rows.set(row,[])
+  rows.get(row).push(node)
+ }
+ function seed(n){
+  if(n.d<levels)n.kids.forEach(seed)
+  put(n.p.id,levels-n.d,true)
+ }
+ seed(root)
+ focus.forEach(id=>put(id,levels-1,true))
+ for(const r of db.relationships)if(spouse(r)){
+  for(const id of [r.person_id,r.related_person_id]){
+   if(!partners.has(id))partners.set(id,new Set())
+   partners.get(id).add(other(r,id))
+  }
+ }
+ for(const n of nodes.values()){
+  for(const id of down.get(n.id)||[])put(id,n.row+1)
+  for(const id of partners.get(n.id)||[])put(id,n.row)
+ }
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+ const order=[...rows.keys()].sort((a,b)=>a-b)
+ // Position each family under its parents, keeping partners together.
+ // Merge neighboring blocks when their desired positions would overlap.
+ for(const row of order){
+  const members=rows.get(row),used=new Set(),groups=[]
+  for(const n of members){
+   if(used.has(n.id))continue
+   const group=[n];used.add(n.id)
+   for(const m of group)for(const id of partners.get(m.id)||[]){
+    const v=nodes.get(id)
+    if(v?.row===row&&!used.has(id)){used.add(id);group.push(v)}
+   }
+   const xs=group.flatMap(m=>(up.get(m.id)||[]).map(id=>nodes.get(id)).filter(v=>v?.row===row-1).map(v=>v.x))
+   groups.push({group,goal:xs.length?mean(xs):groups.length*step})
+  }
+  groups.sort((a,b)=>a.goal-b.goal)
+  const list=[],blocks=[]
+  for(const {group,goal} of groups){
+   const offset=goal-(list.length+(group.length-1)/2)*step
+   list.push(...group)
+   blocks.push({offset,num:group.length})
+   while(blocks.length>1&&blocks.at(-2).offset>blocks.at(-1).offset){
+    const b=blocks.pop(),a=blocks.pop(),num=a.num+b.num
+    blocks.push({num,offset:(a.offset*a.num+b.offset*b.num)/num})
+   }
+  }
+  let i=0
+  for(const b of blocks)for(let k=0;k<b.num;k++){list[i].x=b.offset+i*step;i++}
+ }
+ const all=[...nodes.values()],left=Math.min(...all.map(n=>n.x))-122
+ for(const n of all)n.x-=left
+ const width=Math.max(...all.map(n=>n.x))+122,lines=[]
+ let y=74
+ // Children with different recorded parents use distinct connector tracks.
+ for(const row of order){
+  const sets=new Map(),tracks=[]
+  for(const n of rows.get(row)){
+   const parents=(up.get(n.id)||[]).map(id=>nodes.get(id)).filter(v=>v?.row===row-1).sort((a,b)=>a.x-b.x)
+   if(!parents.length)continue
+   const key=parents.map(v=>v.id).join(',')
+   if(!sets.has(key))sets.set(key,{parents,kids:[]})
+   sets.get(key).kids.push(n)
+  }
+  for(const family of sets.values()){
+   const xs=[...family.parents,...family.kids].map(n=>n.x)
+   const lo=Math.min(...xs),hi=Math.max(...xs)
+   let track=tracks.findIndex(t=>t.every(([a,b])=>hi+30<a||lo>b+30))
+   if(track<0){track=tracks.length;tracks.push([])}
+   tracks[track].push([lo,hi]);family.track=track
+   for(const p of family.parents)(p.groups??=[]).push(family)
+  }
+  if(row)y+=180+Math.max(0,tracks.length-1)*18
+  for(const n of rows.get(row))n.y=y
+  for(const f of sets.values()){
+   const mid=f.parents[0].y+88+18*f.track
+   const ports=f.parents.map(p=>p.x+Math.min(28,150/p.groups.length)*(p.groups.indexOf(f)-(p.groups.length-1)/2))
+   const xs=ports.concat(f.kids.map(c=>c.x))
+   const path=ports.map((x,i)=>'M'+x+' '+(f.parents[i].y+52)+'V'+mid).join('')+
+    'M'+Math.min(...xs)+' '+mid+'H'+Math.max(...xs)+f.kids.map(c=>'M'+c.x+' '+mid+'V'+(y-52)).join('')
+   lines.push('<path d="'+path+'" stroke="'+(f.track%2?'#397567':'#99743b')+'" stroke-width="2.5"/>')
+  }
+ }
+ for(const n of all)for(const id of partners.get(n.id)||[]){
+  const m=nodes.get(id)
+  if(!m||m.row!==n.row||m.x<=n.x)continue
+  const path=m.x-n.x<=step+1?'M'+(n.x+104)+' '+n.y+'H'+(m.x-104):
+   'M'+(n.x+80)+' '+(n.y-52)+'v-12H'+(m.x-80)+'v12'
+  lines.push('<path stroke="#34695b" stroke-width="3" stroke-dasharray="6 4" d="'+path+'"/>')
+ }
+ $('stage').innerHTML='<div id=diagram class=family style="position:relative;width:'+width+'px;height:'+(y+74)+'px"><svg id=links width="100%" height="100%">'+lines.join('')+'</svg>'+all.map(n=>'<div class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,focus.includes(n.id))+'</div>').join('')+'</div>'
+}
 function drawBranches(root,levels,children){
  let count=0,nodes=[],lines=[]
  function place(node){
@@ -204,12 +317,25 @@ function drawBranches(root,levels,children){
 function sizeChart(){
  const sc=$('sc'),stage=$('stage'),el=$('diagram');if(!el)return
  const w=el.getBoundingClientRect().width,h=el.getBoundingClientRect().height
- const ratio=Math.min(1,sc.clientWidth/w)*scale;sc.style.maxHeight=scale<=1?"none":"75vh"
+ const fit=Math.min(1,sc.clientWidth/w)
+ const family=el.classList.contains('family')
+ const ratio=family?(branchZoom===0?fit:branchZoom??Math.max(.74,fit)):fit*scale
+ if(family){
+  el.dataset.ratio=ratio
+  if(ratio>fit+.001)document.querySelector('.familykey').insertAdjacentHTML('afterend','<div>Drag to explore or select Fit to see everyone.</div>')
+ }
+ sc.style.maxHeight=ratio<=fit?"none":"75vh"
  stage.style.width=w*ratio+'px';stage.style.height=h*ratio+'px'
  stage.style.transform='none';el.style.transformOrigin='0 0';el.style.transform='scale('+ratio+')'
  sc.scrollLeft=(stage.offsetWidth-sc.clientWidth)/2;sc.scrollTop=Math.max(0,(stage.offsetHeight-sc.clientHeight)/2)
 }
-function zoom(f){scale=f?Math.max(.6,Math.min(16,scale*f)):1;search.value='';render()}
+function zoom(f){
+ const el=$('diagram')
+ if(el?.classList.contains('family')){
+  const fit=Math.min(1,$('sc').clientWidth/el.offsetWidth)
+  branchZoom=f?Math.max(fit*.75,Math.min(3,Number(el.dataset.ratio)*f)):0
+ }
+ scale=f?Math.max(.6,Math.min(16,scale*f)):1;search.value='';render()}
 window.addEventListener('resize',()=>{if($('diagram'))render()})
 function linked(t,id){return db[t+'_people'].filter(r=>r[t+'_id']===id).map(r=>r.person_id)}
 function timeline(){

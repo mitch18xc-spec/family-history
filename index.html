@@ -26,6 +26,52 @@ body:has(#diagram) .surface{padding-top:12px}
 .familykey span+span:before{border-top:2px dashed #34695b}
 .extended .card{background:#eff5ed;border-color:#92b5a7}
 .extended .card:hover{background:#e1ebdf}
+nav{justify-content:center}
+nav button.on{background:#fff6dd;color:#193e33}
+.kinsection h3{margin:18px 0 6px}
+.kinrow{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;border-top:1px solid #e6dfce;padding:13px 0}
+.kintext{min-width:0;overflow-wrap:anywhere}
+.kintext small{display:block;font-size:13px}
+.kintext small:first-child{color:#856535;font-weight:600}
+.kinname{font:21px Georgia;text-align:left;padding:3px 0;overflow-wrap:anywhere;max-width:100%}
+.kinname:hover{text-decoration:underline;background:transparent}
+.kinops{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:110px}
+.mini{font-size:13px;background:#edf0e8;color:#214c40;padding:6px 9px}
+.kingrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.kingrid .box{padding:20px 24px;margin:0}
+.kingrid h3{margin:0 0 10px}
+.shared{font-size:13px;color:#52695c;margin:0 0 14px 8px;border-left:2px solid #afbf9e;padding:4px 12px}
+.familyhero{text-align:center;padding:24px 14px;border:1px solid #c5cebf;border-radius:16px;background:#e6eddf;margin:0 auto 20px;overflow-wrap:anywhere}
+.familyhero .row{justify-content:center}
+.familyhero p{margin:3px 0 14px}
+.familyhero h2{margin:6px 0 0}
+.datepair{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px}
+.datepair label{min-width:0}
+.familykey .keyline:before{border-top:3px var(--dash) var(--ink)}
+.chartbar{gap:14px}
+.chartbar .familytoggle{font-size:14px}
+#buttons select{max-width:100%}
+@media(max-width:950px){header nav{order:3;flex:1 0 100%;justify-content:center}nav button{padding:8px 10px}}
+@media(max-width:680px){.kingrid,.datepair{grid-template-columns:minmax(0,1fr)}.kingrid .box{padding:16px}nav{display:grid;grid-template-columns:repeat(3,1fr)}.chartbar{gap:9px}.kinname{font-size:18px}.familykey{gap:8px}dialog{padding:19px}.familyhero h2{font-size:26px}}
+.familymodes{width:fit-content;margin:0 auto 18px;justify-content:center}
+.familymap{text-align:center;padding:12px 0}
+.maprow{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.maptile,.mapcenter,.unit{border-radius:12px;padding:12px 18px;overflow-wrap:anywhere}
+.maptile,.mapcenter{font:20px/1.25 Georgia}
+.maptile{border:1px solid #d6d1bf;border-top:3px solid #a17a3a;background:#fffef9;min-width:min(178px,100%);max-width:100%;box-shadow:0 3px 9px #51451f0a}
+.maptile.step_parent{border-top:3px dashed #2874ad}
+.maptile.adoptive_parent{border-top-color:#8159a1}
+.maptile.spouses{border-top-color:#28634d}
+.maptile.former{border-top:3px dashed #787878}
+.maptile:hover{background:#f2eddb}
+.maptile small,.unit>small{display:block;font:13px system-ui;margin:0 0 4px}
+.unit>small:last-child{margin:14px 0}
+.mapcenter{background:#194b3d;color:white;font-size:24px;max-width:100%}
+.mapcenter:hover{background:#306557}
+.stemline{width:2px;background:#ad9669;margin:auto;height:23px}
+.unit{background:#ebe9dd;border:1px solid #ded8c3;flex:1 1 260px;max-width:520px;min-width:0;padding:16px}
+.familymap h3{margin:28px 0 12px}
+@media(max-width:600px){.maptile{font-size:17px;min-width:0;padding:10px 12px}.maprow{gap:7px}.familymodes button{font-size:14px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 46 46"><path d="M10 42Q23 42 23 29V5M36 42Q23 42 23 29M23 34L5 19M23 34L41 19M23 24L11 11M23 24L35 11M15 27V17M31 27V17M17 18V8M29 18V8M11 24H3M35 24H43"/><circle cx="23" cy="4" r="2"/></svg>Kinfolk</div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><div class=eyebrow>Holyoke · Colorado</div><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -36,7 +82,7 @@ body:has(#diagram) .surface{padding-top:12px}
 'use strict'
 const url='https://vlkwwekovsmyykthxqhc.supabase.co',key='sb_publishable_l0q2upi71gROP1Un8N3FJg_5bG4SKZm'
 const $=s=>document.getElementById(s), dlg=$('dlg'), content=$('content'),search=$('search'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const tables=['people','relationships','events','event_people','media','media_people','sources'],tabs=['Family Tree','Timeline','People','Archive'],types=['parent','adoptive_parent','step_parent','spouse','partner']
+const tables=['people','relationships','events','event_people','media','media_people','sources'],tabs=['Fan chart','Timeline','People','Archive','Family View','Branches'],types=['parent','adoptive_parent','step_parent','spouse','partner']
 let token='',refresh='',expires=0,db={},tab=0,focusId='',scale=1,filter='',bucket='family-archive',busy=false,epoch=0,loading=false
 const name=p=>[p?.first_name,p?.middle_name,p?.last_name,p?.suffix].filter(Boolean).join(' '),person=id=>db.people.find(p=>p.id===id),year=(p,k)=>p[k+'_date']?.slice(0,4)||p[k+'_year']||'',life=p=>[year(p,'birth')||'?',p.is_living?'Living':year(p,'death')||'?'].join(' – '),other=(r,id)=>r.person_id===id?r.related_person_id:r.person_id,spouse=r=>['spouse','partner'].includes(r.relationship_type)
 function warn(s=''){$('notice').textContent=s}
@@ -73,14 +119,19 @@ async function load(){
  loading=false;draw()
 }
 function btn(label,code,cls=''){return '<button class="'+cls+'" onclick="'+esc(code)+'">'+esc(label)+'</button>'}
-function go(i){tab=i;search.value='';filter='';dlg.close();draw()}
+function go(i){if(i===5||i===0){view=i===5?'branches':'fan';scale=1;branchZoom=null;i=0}tab=i;search.value='';filter='';dlg.close();draw()}
 function draw(){
  $('login').textContent=token?'Sign out':'Editor sign in'
- $('nav').innerHTML=tabs.map((t,i)=>btn(t,'go('+i+')',i===tab?'on':'')).join('')
+ const active=tab===0&&view==='branches'?5:tab
+ $('nav').innerHTML=[0,5,4,1,2,3].map(i=>btn(tabs[i],'go('+i+')',i===active?'on':'')).join('')
  if(loading)return
- $('title').textContent=tabs[tab];$('stats').textContent=db.people.length+(db.people.length===1?' person':' people')+' · '+db.events.length+(db.events.length===1?' recorded event':' recorded events')+' · '+(token?'Private editor':'Public collection')
- search.placeholder=['Find a person…','Search events…','Search people…','Search archive…'][tab]
- $('buttons').innerHTML=(tab===0&&db.people.length?'<div class=tools>'+btn('−','zoom(.8)')+btn('Fit','zoom(0)')+btn('+','zoom(1.25)')+'</div>':'')+(tab===1?'<select style="width:195px" aria-label="Filter by person" onchange="filter=this.value;render()"><option value="">All relatives</option>'+options(filter)+'</select>':'')+(token?btn(['+ Add person','+ Add event','+ Add person','+ Upload file'][tab],['editPerson()','editEvent()','editPerson()','upload()'][tab],'green')+(tab===3?btn('+ Source','source()','outline'):''):'')
+ $('title').textContent=tabs[active];$('stats').textContent=db.people.length+(db.people.length===1?' person':' people')+' · '+db.relationships.length+(db.relationships.length===1?' connection':' connections')+' · '+(token?'Private editor':'Public collection')
+ search.placeholder=['Find a person…','Search events…','Search people…','Search archive…','Find a relative…'][tab]
+ $('buttons').innerHTML=(tab===0&&db.people.length?'<div class=tools>'+btn('−','zoom(.8)')+btn('Fit','zoom(0)')+btn('+','zoom(1.25)')+'</div>':'')+(tab===1?'<select style="width:195px" aria-label="Filter by person" onchange="filter=this.value;render()"><option value="">All relatives</option>'+options(filter)+'</select>':'')+(token?btn(['+ Add person','+ Add event','+ Add person','+ Upload file','+ Add person'][tab],['editPerson()','editEvent()','editPerson()','upload()','editPerson()'][tab],'green')+(tab===3?btn('+ Source','source()','outline'):''):'')
+ if(tab===4&&db.people.length){
+  const initial=person(familyId)||person(focusId)||db.people.find(p=>profileKey(p.id)===centerKeys[0])||db.people[0]
+  $('buttons').insertAdjacentHTML('afterbegin','<select style="width:min(280px,75vw)" aria-label="Choose a relative" onchange="familyOf(this.value)">'+options(initial.id)+'</select>')
+ }
  render()
 }
 function options(v){return db.people.map(p=>'<option value="'+p.id+'" '+(p.id===v?'selected':'')+'>'+esc(name(p))+' · '+life(p)+'</option>').join('')}
@@ -97,21 +148,27 @@ function renderList(){
  if(!db.people.length)return empty(token?'Start your family tree':'Our family archive',token?'Add one relative, then open their profile to connect parents, partners and children.':'Family stories will appear here as they are published.',token?btn('Add first person','editPerson()','green'):'')
  if(!list.length)return empty('No matches','Try another name or place.')
  if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(card).join('')+'</div>';return}
+ if(tab===4)return familyView()
  tree()
 }
 let branchZoom=null,wholeFamily=true,view='fan',limits={fan:innerWidth<600?3:5,branches:4}
 const slot=p=>Number(p.notes?.match(/IMG_8365\.webp, position (\d+)\./)?.[1])||Infinity
+const visibility={spouses:true,former:true,step_parent:true,adoptive_parent:true}
+const categories={spouses:'Spouses & partners',former:'Former spouses & partners',step_parent:'Stepparents',adoptive_parent:'Adoptive parents'}
+function category(r){return spouse(r)?(past(r)?'former':'spouses'):r.relationship_type}
+function enabled(r){return r.relationship_type==='parent'||(view==='branches'&&wholeFamily&&visibility[category(r)])}
 function tree(){
  const byId=new Map(db.people.map(p=>[p.id,p])),up=new Map(),down=new Map()
  function add(map,a,b){if(!map.has(a))map.set(a,[]);if(!map.get(a).includes(b))map.get(a).push(b)}
- for(const r of db.relationships)if(!spouse(r)&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
+ for(const r of db.relationships)if(!spouse(r)&&enabled(r)&&byId.has(r.person_id)&&byId.has(r.related_person_id)){
   add(up,r.related_person_id,r.person_id);add(down,r.person_id,r.related_person_id)
  }
  const order=(a,b)=>slot(byId.get(a))-slot(byId.get(b))||name(byId.get(a)).localeCompare(name(byId.get(b)))
  for(const a of up.values())a.sort(order)
  const sharesParents=ids=>{
   if(ids.length!==2||ids[0]===ids[1])return false
-  const a=up.get(ids[0])||[],b=up.get(ids[1])||[]
+  const biological=id=>parentLinks(id).filter(r=>r.relationship_type==='parent').map(r=>r.person_id)
+  const a=biological(ids[0]),b=biological(ids[1])
   return a.length===2&&b.length===2&&a.every(id=>b.includes(id))
  }
  let siblings=token?centerKeys.map(key=>db.people.find(p=>profileKey(p.id)===key)?.id).filter(Boolean):[]
@@ -132,26 +189,27 @@ function tree(){
   if(ids.length>2)extra=true
   return {p:byId.get(id),d,kids:d<8?ids.slice(0,8).map(v=>build(v,d+1,[...path,id])):[]}
  }
- const root=build(pair?pair[0].id:focusId),fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
+ const root=build(pair?pair[0].id:focusId)
+ if(pair)for(const id of up.get(pair[1].id)||[])if(!root.kids.some(k=>k.p.id===id))root.kids.push(build(id,2,[pair[1].id]))
+ const fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
  root.pair=pair
- const related=db.relationships.filter(r=>spouse(r)&&[r.person_id,r.related_person_id].includes(focusId)).map(r=>other(r,focusId)).filter(id=>byId.has(id))
- const jump=id=>btn(name(byId.get(id)),"recenter('"+id+"')",'chip')
- content.innerHTML='<div class="row chartbar"><div class="row modes">'+btn('Fan chart',"switchTree('fan')",fan?'green':'')+btn('Branches',"switchTree('branches')",fan?'':'green')+'</div>'+
- (!fan?'<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>':'')+
+ const toggles=Object.entries(categories).map(([k,v])=>'<label class=familytoggle><input type=checkbox '+(visibility[k]?'checked':'')+' onchange="visibility.'+k+'=this.checked;branchZoom=null;render()"> '+v+'</label>').join('')
+ content.innerHTML='<div class="row chartbar">'+
+ (!fan?'<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>'+(wholeFamily?toggles:''):'')+
  (pair?'<strong class="joint-label">'+pair.map(p=>esc(p.first_name)).join(' &amp; ')+'</strong>':'')+
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
- '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'+
- (children.length&&fan&&levels>1?'<div class="row relatives">Children '+children.map(jump).join('')+'</div>':'')+(related.length&&(fan||!wholeFamily)?'<div class="row relatives">Partners '+related.map(jump).join('')+'</div>':'')
+ '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
  if(fan&&levels>1)drawFan(root,levels)
- else if(!fan&&wholeFamily){
+ else if(fan)drawBranches(root,levels,[])
+ else if(wholeFamily){
   familyBranches(root,levels,up,down,byId)
-  content.querySelector('.chartfoot').insertAdjacentHTML('afterbegin','<div class="familykey"><span>Parent and child</span><span>Spouse or partner</span></div>')
+  content.querySelector('.chartfoot').insertAdjacentHTML('afterbegin','<div class="familykey">'+Object.entries({parent:'Biological',step_parent:'Step',adoptive_parent:'Adoptive',spouses:'Spouse / partner',former:'Former'}).filter(([k])=>k==='parent'||visibility[k]).map(([k,label])=>'<span class=keyline style="--ink:'+inks[k]+';--dash:'+(dashes[k]?'dashed':'solid')+'">'+label+'</span>').join('')+'</div>')
  }
  else drawBranches(root,levels,children)
  sizeChart()
 }
-function recenter(id){focusId=id;branchZoom=null;scale=1;go(0)}
+function recenter(id){focusId=id;branchZoom=null;scale=1;go(view==="fan"?0:5)}
 function switchTree(mode){view=mode;branchZoom=null;scale=1;render()}
 function drawFan(root,levels){
  const R=108+(levels-1)*150,X=R+8,Y=X,pt=(r,a)=>[X+r*Math.cos(a),Y-r*Math.sin(a)]
@@ -192,6 +250,9 @@ function drawFan(root,levels){
 }
 // Begin with the visible pedigree, then follow each ancestor's children.
 // A single node per profile keeps cousins and shared children from repeating.
+const inks={parent:'#a17a3a',step_parent:'#2874ad',adoptive_parent:'#8159a1',spouses:'#28634d',former:'#787878'}
+const dashes={step_parent:'7 4',former:'5 4'}
+function lineFor(k,path){return '<path d="'+path+'" stroke="'+inks[k]+'" stroke-width="2.6" '+(dashes[k]?'stroke-dasharray="'+dashes[k]+'"':'')+'/>'}
 function familyBranches(root,levels,up,down,byId){
  const nodes=new Map(),partners=new Map(),rows=new Map(),step=246
  const focus=(root.pair||[root.p]).map(p=>p.id)
@@ -208,7 +269,7 @@ function familyBranches(root,levels,up,down,byId){
  }
  seed(root)
  focus.forEach(id=>put(id,levels-1,true))
- for(const r of db.relationships)if(spouse(r)){
+ for(const r of db.relationships)if(spouse(r)&&enabled(r)){
   for(const id of [r.person_id,r.related_person_id]){
    if(!partners.has(id))partners.set(id,new Set())
    partners.get(id).add(other(r,id))
@@ -256,11 +317,21 @@ function familyBranches(root,levels,up,down,byId){
  for(const row of order){
   const sets=new Map(),tracks=[]
   for(const n of rows.get(row)){
-   const parents=(up.get(n.id)||[]).map(id=>nodes.get(id)).filter(v=>v?.row===row-1).sort((a,b)=>a.x-b.x)
-   if(!parents.length)continue
-   const key=parents.map(v=>v.id).join(',')
-   if(!sets.has(key))sets.set(key,{parents,kids:[]})
-   sets.get(key).kids.push(n)
+   const groups=new Map()
+   for(const r of parentLinks(n.id).filter(enabled)){
+    const p=nodes.get(r.person_id)
+    if(!p||p.row!==row-1)continue
+    const type=r.relationship_type
+    if(!groups.has(type))groups.set(type,[])
+    groups.get(type).push(p)
+   }
+   n.types=[...groups.keys()].sort()
+   for(const [type,parents] of groups){
+    parents.sort((a,b)=>a.x-b.x)
+    const key=type+parents.map(v=>v.id).join(',')
+    if(!sets.has(key))sets.set(key,{type,parents,kids:[]})
+    sets.get(key).kids.push(n)
+   }
   }
   for(const family of sets.values()){
    const xs=[...family.parents,...family.kids].map(n=>n.x)
@@ -275,10 +346,11 @@ function familyBranches(root,levels,up,down,byId){
   for(const f of sets.values()){
    const mid=f.parents[0].y+88+18*f.track
    const ports=f.parents.map(p=>p.x+Math.min(28,150/p.groups.length)*(p.groups.indexOf(f)-(p.groups.length-1)/2))
-   const xs=ports.concat(f.kids.map(c=>c.x))
+   const ends=f.kids.map(c=>c.x+42*(c.types.indexOf(f.type)-(c.types.length-1)/2))
+   const xs=ports.concat(ends)
    const path=ports.map((x,i)=>'M'+x+' '+(f.parents[i].y+52)+'V'+mid).join('')+
-    'M'+Math.min(...xs)+' '+mid+'H'+Math.max(...xs)+f.kids.map(c=>'M'+c.x+' '+mid+'V'+(y-52)).join('')
-   lines.push('<path d="'+path+'" stroke="'+(f.track%2?'#397567':'#99743b')+'" stroke-width="2.5"/>')
+    'M'+Math.min(...xs)+' '+mid+'H'+Math.max(...xs)+ends.map(x=>'M'+x+' '+mid+'V'+(y-52)).join('')
+   lines.push(lineFor(f.type,path))
   }
  }
  for(const n of all)for(const id of partners.get(n.id)||[]){
@@ -286,7 +358,8 @@ function familyBranches(root,levels,up,down,byId){
   if(!m||m.row!==n.row||m.x<=n.x)continue
   const path=m.x-n.x<=step+1?'M'+(n.x+104)+' '+n.y+'H'+(m.x-104):
    'M'+(n.x+80)+' '+(n.y-52)+'v-12H'+(m.x-80)+'v12'
-  lines.push('<path stroke="#34695b" stroke-width="3" stroke-dasharray="6 4" d="'+path+'"/>')
+  const edge=partnerLinks(n.id).find(r=>other(r,n.id)===id&&enabled(r))
+  if(edge)lines.push(lineFor(category(edge),path))
  }
  $('stage').innerHTML='<div id=diagram class=family style="position:relative;width:'+width+'px;height:'+(y+74)+'px"><svg id=links width="100%" height="100%">'+lines.join('')+'</svg>'+all.map(n=>'<div class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,focus.includes(n.id))+'</div>').join('')+'</div>'
 }
@@ -341,9 +414,18 @@ function linked(t,id){return db[t+'_people'].filter(r=>r[t+'_id']===id).map(r=>r
 function timeline(){
  let events=db.events.map(e=>({...e,ids:linked('event',e.id)}))
  for(let p of db.people)for(let k of ['birth','death'])if(year(p,k)&&!(k==='death'&&p.is_living))events.push({title:name(p)+(k==='birth'?' is born':' dies'),event_date:p[k+'_date'],event_year:year(p,k),location:p[k+'_place'],ids:[p.id]})
+ for(const r of db.relationships.filter(spouse)){
+  const ids=[r.person_id,r.related_person_id]
+  if(!ids.every(person))continue
+  for(const k of ['marriage','divorce'])if(year(r,k)){
+   const category=titleCase(k)
+   events.push({title:ids.map(id=>name(person(id))).join(' & ')+(k==='marriage'?' married':' divorced'),category,
+    ids,event_date:r[k+'_date'],event_year:year(r,k),location:r[k+'_place'],description:titleCase(r.confidence),rel:r.id})
+  }
+ }
  events=events.filter(e=>(!filter||e.ids.includes(filter))&&match(e.title,e.description,e.location,e.category,year(e,'event'),...e.ids.map(i=>name(person(i))))).sort((a,b)=>(+year(a,'event')||99999)-(+year(b,'event')||99999)||(a.event_date||'').localeCompare(b.event_date||''))
- if(!events.length)return empty('No events yet','Try changing the filters. Birth and death dates appear automatically.')
- content.innerHTML=events.map(e=>'<div class=event><div class=year>'+esc(year(e,'event')||'—')+'</div><div class=stem><article class=box><h3>'+esc(e.title)+'</h3><small>'+esc([e.event_date,e.location,e.category].filter(Boolean).join(' · '))+'</small><div class=copy>'+esc(e.description)+'</div><div class=row>'+e.ids.map(chip).join('')+'</div>'+(token&&e.id?btn('Edit event',"editEvent('"+e.id+"')",'outline'):'')+'</article></div></div>').join('')
+ if(!events.length)return empty('No events yet','Try changing the filters. Birth, death, marriage and divorce dates appear automatically.')
+ content.innerHTML=events.map(e=>'<div class=event><div class=year>'+esc(year(e,'event')||'—')+'</div><div class=stem><article class=box><h3>'+esc(e.title)+'</h3><small>'+esc([e.event_date,e.location,e.category].filter(Boolean).join(' · '))+'</small><div class=copy>'+esc(e.description)+'</div><div class=row>'+e.ids.map(chip).join('')+'</div>'+(token&&e.rel?btn('Edit relationship',"linkPerson('"+e.ids[0]+"','"+e.rel+"')",'outline'):'')+(token&&e.id?btn('Edit event',"editEvent('"+e.id+"')",'outline'):'')+'</article></div></div>').join('')
 }
 let photos=new Map()
 function releasePhotos(){for(const src of photos.values())URL.revokeObjectURL(src);photos.clear()}
@@ -367,8 +449,8 @@ async function portraits(){
 }
 function profile(id){
  let p=person(id);if(!p)return
- let links=db.relationships.filter(r=>[r.person_id,r.related_person_id].includes(id)).map(r=>'<div class="row spread">'+chip(other(r,id))+'<small>'+esc(spouse(r)?r.relationship_type:r.person_id===id?'child':r.relationship_type.replace('_',' '))+'</small>'+(token?btn('Unlink',"remove('relationships','"+r.id+"')",'danger'):'')+'</div>').join('')
- modal('<div class=eyebrow>Family record</div><h2>'+esc(name(p))+'</h2><div>'+life(p)+'</div><p class=muted>'+esc([p.birth_place&&'Born in '+p.birth_place,p.occupation].filter(Boolean).join(' · '))+'</p><p class=copy>'+esc(p.biography)+'</p><div class=row>'+btn('Center tree',"recenter('"+id+"')",'green')+btn('Life events',"go(1);filter='"+id+"';draw()",'outline')+'</div><h3>Family</h3>'+ (links||'<p>No connections yet.</p>')+(token?'<div class=row>'+btn('Link relative',"linkPerson('"+id+"')",'outline')+btn('Edit person',"editPerson('"+id+"')",'outline')+btn('Add event',"editEvent(null,'"+id+"')",'outline')+'</div><small>'+(p.is_public&&!p.is_living?'Marked for publication':'Private record')+'</small>'+db.media.filter(m=>linked('media',m.id).includes(id)).map(m=>'<div>'+btn(m.title,"viewFile('"+m.id+"')",'chip')+'</div>').join(''):''))
+ const links=groups(id)
+ modal('<div class=eyebrow>Family record</div><h2>'+esc(name(p))+'</h2><div>'+life(p)+'</div><p class=muted>'+esc([p.birth_place&&'Born in '+p.birth_place,p.occupation].filter(Boolean).join(' · '))+'</p><p class=copy>'+esc(p.biography)+'</p><div class=row>'+btn('Center tree',"recenter('"+id+"')",'green')+btn('View family',"familyOf('"+id+"')",'outline')+btn('Life events',"go(1);filter='"+id+"';draw()",'outline')+'</div>'+ (links||'<p>No connections yet.</p>')+(token?'<div class=row>'+btn('Link relative',"linkPerson('"+id+"')",'outline')+btn('Edit person',"editPerson('"+id+"')",'outline')+btn('Add event',"editEvent(null,'"+id+"')",'outline')+'</div><small>'+(p.is_public&&!p.is_living?'Marked for publication':'Private record')+'</small>'+db.media.filter(m=>linked('media',m.id).includes(id)).map(m=>'<div>'+btn(m.title,"viewFile('"+m.id+"')",'chip')+'</div>').join(''):''))
 }
 function field(k,label,v='',type='text',required=false){
  let attr=' name="'+k+'" '+(required?'required':'')
@@ -380,9 +462,9 @@ function form(title,html,action,label='Save',extra=''){
  f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;let b=f.querySelector('button');b.disabled=true;$('alert').textContent='';try{if(token)await renew();let d=Object.fromEntries(new FormData(f));for(let k in d)if(typeof d[k]==='string')d[k]=d[k].trim()||null;await action(d,f);dlg.close();search.value='';await load()}catch(e){fail(e)}finally{busy=false;b.disabled=false}}
 }
 function login(){
- form('Editor sign in',field('email','Email','','email',true)+field('password','Password','','password',true)+'<small>Use your archive login. Refreshing the page signs you out.</small>',async(d,f)=>{session(await request('/auth/v1/token?grant_type=password','POST',{email:d.email,password:f.elements.password.value}));tab=0;filter=''},'Sign in')
+ form('Editor sign in',field('email','Email','','email',true)+field('password','Password','','password',true)+'<small>Use your archive login. Refreshing the page signs you out.</small>',async(d,f)=>{session(await request('/auth/v1/token?grant_type=password','POST',{email:d.email,password:f.elements.password.value}));tab=0;view='fan';filter='';focusId=''},'Sign in')
 }
-$('login').onclick=async()=>{if(!token)return login();let done=request('/auth/v1/logout?scope=local','POST').catch(()=>{});releasePhotos();token=refresh=focusId=filter='';tab=0;search.value='';dlg.innerHTML='';$('stats').textContent='';$('login').textContent='Editor sign in';await load();await done}
+$('login').onclick=async()=>{if(!token)return login();let done=request('/auth/v1/logout?scope=local','POST').catch(()=>{});releasePhotos();token=refresh=focusId=filter=familyId='';tab=0;view='fan';search.value='';dlg.innerHTML='';$('stats').textContent='';$('login').textContent='Editor sign in';await load();await done}
 const write=async(t,d,id)=>{let a=await request('/rest/v1/'+t+(id?'?id=eq.'+id:''),id?'PATCH':'POST',d,{Prefer:'return=representation'});if(!a.length)throw Error('No record saved. Check editor permissions.');return a[0]}
 function delBtn(t,id){return id?btn('Delete record',"remove('"+t+"','"+id+"')",'danger'):''}
 async function remove(t,id){if(busy||!confirm(t==='people'?'Delete this person and all their family connections? This cannot be undone.':'Permanently remove this record or link?'))return
@@ -396,18 +478,171 @@ function editPerson(id){
  checkYear(d,'birth');checkYear(d,'death');d.is_living=!!d.is_living;d.is_public=!!d.is_public
  if(d.is_living&&(d.is_public||d.death_year||d.death_place))throw Error('Living or unknown records must be private and have no death details.')
  if(d.death_year&&(+d.death_year<+d.birth_year||d.birth_date&&d.death_date&&d.birth_date>d.death_date))throw Error('Check the order of the dates.')
- focusId=(await write('people',d,id)).id
+ focusId=(await write('people',d,id)).id;if(tab===4)familyId=focusId
  },'Save person',delBtn('people',id))
 }
-function linkPerson(id){
- const p=person(id)
- if(db.people.length<2)return modal('<h2>Add another person first</h2><p>Then use Link relative on either profile.</p>'+btn('Add person','editPerson()','green'))
- form('Link a relative','<p>'+esc(name(p))+' is the</p><select name=kind aria-label=Relationship>'+[...types,'child'].map(t=>'<option value="'+t+'">'+t.replace('_',' ')+' of</option>').join('')+'</select><label>Relative<select name=other required>'+db.people.filter(x=>x.id!==id).map(x=>'<option value="'+x.id+'">'+esc(name(x))+' · '+life(x)+'</option>').join('')+'</select></label>',async d=>{
- let a=id,b=d.other,t=d.kind;if(t==='child'){a=d.other;b=id;t='parent'}
- if(db.relationships.some(r=>[r.person_id,r.related_person_id].includes(a)&&other(r,a)===b))throw Error('This pair already has a direct connection.')
- if(!['partner','spouse'].includes(t)){let seen=new Set([b]);for(let v of seen)db.relationships.filter(r=>!spouse(r)&&r.person_id===v).forEach(r=>seen.add(r.related_person_id));if(seen.has(a))throw Error('This link would create a loop in the ancestry.')}
- await write('relationships',{person_id:a,related_person_id:b,relationship_type:t});focusId=id
- },'Save connection')
+let familyId=''
+const relationNames={parent:'Biological parent',child:'Biological child',step_parent:'Stepparent',step_child:'Stepchild',adoptive_parent:'Adoptive parent',adopted_child:'Adopted child',spouse:'Spouse',partner:'Partner'}
+const inverse={parent:'child',step_parent:'step_child',adoptive_parent:'adopted_child'}
+const past=r=>!!year(r,'divorce')||['former','divorced','widowed'].includes(r.union_status)
+const titleCase=s=>s?s.charAt(0).toUpperCase()+s.slice(1):''
+const linksFor=id=>db.relationships.filter(r=>[r.person_id,r.related_person_id].includes(id)&&person(other(r,id)))
+const parentLinks=id=>linksFor(id).filter(r=>!spouse(r)&&r.related_person_id===id)
+const childLinks=id=>linksFor(id).filter(r=>!spouse(r)&&r.person_id===id)
+const partnerLinks=id=>linksFor(id).filter(spouse).sort((a,b)=>(+year(a,'marriage')||9999)-(+year(b,'marriage')||9999))
+function relationTitle(r,id){
+ if(!spouse(r))return relationNames[r.person_id===id?inverse[r.relationship_type]:r.relationship_type]
+ const status=year(r,'divorce')?'divorced':r.union_status
+ return (past(r)?'Former '+r.relationship_type:relationNames[r.relationship_type])+(status&&status!=='former'?' · '+titleCase(status):'')
+}
+function details(r){
+ const parts=[]
+ for(const k of ['marriage','divorce']){
+  const text=[r[k+'_date']||year(r,k),r[k+'_place']].filter(Boolean).join(' · ')
+  if(text)parts.push((k==='marriage'?'Married ':'Divorced ')+text)
+ }
+ if(r.confidence)parts.push(titleCase(r.confidence))
+ return parts.join(' · ')
+}
+function siblingsOf(id){
+ const parents=parentLinks(id),bio=parents.filter(r=>r.relationship_type==='parent').map(r=>r.person_id)
+ const result=new Map()
+ for(const p of parents){
+  for(const c of childLinks(p.person_id)){
+   const who=c.related_person_id
+   if(who===id||result.has(who))continue
+   const theirs=parentLinks(who),otherBio=theirs.filter(r=>r.relationship_type==='parent').map(r=>r.person_id)
+   const shared=bio.filter(v=>otherBio.includes(v))
+   let label=shared.length>=2?'Full sibling':shared.length?(bio.length===2&&otherBio.length===2?'Half-sibling':'Sibling · one shared parent recorded'):
+    parents.some(a=>a.relationship_type!=='step_parent'&&theirs.some(b=>b.person_id===a.person_id&&b.relationship_type!=='step_parent'))?'Sibling by adoption':'Stepsibling'
+   result.set(who,label)
+  }
+ }
+ for(const p of bio)for(const r of partnerLinks(p)){
+  if(past(r)||r.union_status!=='current'||r.relationship_type!=='spouse')continue
+  const partner=other(r,p)
+  if(bio.includes(partner))continue
+  for(const c of childLinks(partner))if(c.relationship_type==='parent'&&c.related_person_id!==id&&!result.has(c.related_person_id))result.set(c.related_person_id,'Stepsibling')
+ }
+ return [...result].map(([who,label])=>({who,label}))
+}
+function familyOf(id){familyId=id;go(4)}
+function familyRow(id,r,wide=false,sib=null){
+ const who=sib?sib.who:other(r,id),p=person(who)
+ const label=sib?sib.label:relationTitle(r,id)
+ const meta=sib?'':details(r)
+ const edit=token&&r?.id?btn('Edit link',"linkPerson('"+id+"','"+r.id+"')",'mini'):''
+ return '<div class=kinrow><div class=kintext><small>'+esc(label)+'</small>'+btn(name(p),"profile('"+who+"')",'kinname')+'<small>'+esc([life(p),meta].filter(Boolean).join(' · '))+'</small></div><div class=kinops>'+(wide?btn('View family',"familyOf('"+who+"')",'mini'):'')+edit+'</div></div>'
+}
+function groups(id,wide=false){
+ const section=(title,html)=>html?'<section class="kinsection '+(wide?'box':'')+'"><h3>'+title+'</h3>'+html+'</section>':''
+ const parents=parentLinks(id),partners=partnerLinks(id),kids=childLinks(id),sibs=siblingsOf(id)
+ const rows=rs=>rs.map(r=>familyRow(id,r,wide)).join('')
+ const unions=partners.map(r=>{
+  const shared=wide?kids.filter(k=>parentLinks(k.related_person_id).some(a=>a.person_id===other(r,id))):[]
+  return familyRow(id,r,wide)+(shared.length?'<div class=shared>Children linked to both<div class=row>'+shared.map(k=>chip(k.related_person_id)).join('')+'</div></div>':'')
+ }).join('')
+ return [section('Parents',rows(parents)),section('Marriages &amp; partners',unions),section('Children',rows(kids)),section('Siblings',sibs.map(s=>familyRow(id,null,wide,s)).join('')+(wide&&sibs.length?'<small>Based on recorded family links. Missing parents can affect these labels.</small>':''))].join('')||'<p class=box>No family connections recorded yet.</p>'
+}
+function familyMap(id){
+ const parents=parentLinks(id),children=childLinks(id),unions=partnerLinks(id)
+ const tile=(who,caption,style)=>'<button class="maptile '+style+'" onclick="familyOf(\''+who+'\')"><small>'+esc(caption)+'</small>'+esc(name(person(who)))+'</button>'
+ const row=items=>'<div class=maprow>'+items.join('')+'</div>'
+ const groups=new Map()
+ for(const r of unions)groups.set(other(r,id),{caption:relationTitle(r,id),kids:[],style:category(r)})
+ for(const r of children){
+  const others=[...new Set(parentLinks(r.related_person_id).map(p=>p.person_id).filter(x=>x!==id))]
+  if(!others.length)others.push('')
+  for(const who of others){
+   if(!groups.has(who))groups.set(who,{caption:who?'Other recorded parent':'No other parent linked',kids:[],style:'parent'})
+   groups.get(who).kids.push(tile(r.related_person_id,relationTitle(r,id),r.relationship_type))
+  }
+ }
+ const units=[...groups].map(([who,g])=>'<div class=unit>'+(who?tile(who,g.caption,g.style):'<small>'+g.caption+'</small>')+
+ (g.kids.length?'<div class=stemline></div>'+row(g.kids):'<small>No children linked to both</small>')+'</div>')
+ const sibs=siblingsOf(id).map(s=>tile(s.who,s.label,'parent'))
+ if(!parents.length&&!units.length&&!sibs.length)return ''
+ return '<div class=familymap>'+(parents.length?row(parents.map(r=>tile(r.person_id,relationTitle(r,id),r.relationship_type)))+'<div class=stemline></div>':'')+
+ '<button class=mapcenter onclick="profile(\''+id+'\')">'+esc(name(person(id)))+'</button>'+
+ (units.length?'<div class=stemline></div>'+row(units):'')+
+ (sibs.length?'<h3>Siblings</h3>'+row(sibs):'')+
+ '<p class=muted>Select a relative to explore their family. Children can appear under more than one parent.</p></div>'
+}
+let familyDetails=false
+function familyContent(id){
+ const toggle='<div class="row modes familymodes">'+btn('Family map','familyDetails=false;render()',familyDetails?'':'green')+btn('Details & editing','familyDetails=true;render()',familyDetails?'green':'')+'</div>'
+ const map=familyDetails?'':familyMap(id)
+ return toggle+(map||'<div class=kingrid>'+groups(id,true)+'</div>')
+}
+function familyView(){
+ const p=person(familyId)||person(focusId)||db.people.find(x=>profileKey(x.id)===centerKeys[0])||db.people[0]
+ familyId=p.id
+ content.innerHTML='<div class=familyhero><div class=eyebrow>Immediate family</div><h2>'+esc(name(p))+'</h2><p>'+esc(life(p))+'</p><div class=row>'+btn('Open profile',"profile('"+p.id+"')",'outline')+(token?btn('Link relative',"linkPerson('"+p.id+"')",'green'):'')+'</div></div>'+familyContent(p.id)
+}
+function pick(k,label,options,v){
+ return '<label>'+label+'<select name="'+k+'">'+Object.entries(options).map(([a,b])=>'<option value="'+esc(a)+'" '+(a===v?'selected':'')+'>'+esc(b)+'</option>').join('')+'</select></label>'
+}
+function linkPerson(id,rid){
+ const p=person(id),r=db.relationships.find(x=>rid&&x.id===rid)||{},existing=!!r.id
+ if(db.people.length<2)return modal('<h2>Add another person first</h2>'+btn('Add person','editPerson()','green'))
+ const who=existing?other(r,id):'',kind=existing&&!spouse(r)&&id===r.related_person_id?inverse[r.relationship_type]:r.relationship_type||'parent'
+ const kinds=Object.fromEntries(Object.entries(relationNames).map(([k,v])=>[k,v.toLowerCase()+' of']))
+ form(existing?'Edit relationship':'Link a relative',
+ '<p><b>'+esc(name(p))+'</b> is the</p>'+pick('kind','Relationship',kinds,kind)+
+ (existing?'<h3>'+esc(name(person(who)))+'</h3>':'<label>Relative<select name=other required>'+db.people.filter(x=>x.id!==id).map(x=>'<option value="'+x.id+'">'+esc(name(x))+' · '+life(x)+'</option>').join('')+'</select></label>')+
+ '<div id=union>'+pick('status','Relationship status',{'':'Unknown',current:'Current',former:'Former',separated:'Separated',divorced:'Divorced',widowed:'Ended by death'},r.union_status||'')+
+ '<div id=wedding><div class=datepair>'+dates(r,'marriage','Marriage')+'</div>'+field('marriage_place','Marriage location',r.marriage_place)+'<div class=datepair>'+dates(r,'divorce','Divorce')+'</div>'+field('divorce_place','Divorce location',r.divorce_place)+'<small>A dated marriage or divorce appears on both timelines. Enter just the year if needed.</small></div></div>'+
+ pick('confidence','Confidence',{'':'Not rated',confirmed:'Confirmed',probable:'Probable',unverified:'Unverified'},r.confidence)+field('notes','Private evidence and notes',r.notes,'area')+
+ '<p class=muted>Links between two published people are public. Notes, confidence, status and relationship dates stay in the editor.</p>',async d=>{
+ const reverse=Object.keys(inverse).find(t=>inverse[t]===d.kind)
+ const target=who||d.other,t=reverse||d.kind,a=reverse?target:id,b=reverse?id:target
+ const rest=db.relationships.filter(x=>!existing||x.id!==rid)
+ const union=['partner','spouse'].includes(t)
+ if(rest.some(x=>[x.person_id,x.related_person_id].includes(a)&&other(x,a)===b&&(x.relationship_type===t||spouse(x)||union)))throw Error('Already linked. Edit the existing relationship instead.')
+ if(!target||!person(target))throw Error('Select a relative first.')
+ if(!union){
+  const seen=new Set([b])
+  for(const v of seen)for(const x of rest)if(!spouse(x)&&x.person_id===v)seen.add(x.related_person_id)
+  if(seen.has(a))throw Error('This connection would create a loop in the ancestry.')
+ }
+ const row={person_id:a,related_person_id:b,relationship_type:t,notes:d.notes,confidence:d.confidence,union_status:union?d.status:null}
+ for(const k of ['marriage','divorce']){
+  if(t==='spouse'){checkYear(d,k);if(d[k+'_year']!=null)d[k+'_year']=Number(d[k+'_year'])}
+  for(const suffix of ['_date','_year','_place'])row[k+suffix]=t==='spouse'?d[k+suffix]||null:null
+ }
+ if(t==='spouse'){
+  if(row.divorce_year&&row.marriage_year&&(+row.divorce_year<+row.marriage_year||row.divorce_date&&row.marriage_date&&row.divorce_date<row.marriage_date))throw Error('Divorce cannot be before marriage.')
+  if(row.divorce_year||row.divorce_place){
+   if(['current','widowed','separated'].includes(row.union_status))throw Error('Change the status to Divorced or clear the divorce details.')
+   row.union_status='divorced'
+  }
+ }
+ if(existing&&r.relationship_type==='spouse'&&t!=='spouse'&&(year(r,'marriage')||year(r,'divorce')||r.marriage_place||r.divorce_place)&&!confirm('Changing the relationship type clears the saved marriage and divorce details. Continue?'))throw Error('No changes saved.')
+ await write('relationships',row,rid)
+ if(tab===4){familyId=id;familyDetails=true}
+ },existing?'Save changes':'Save connection',existing?btn('Unlink',"remove('relationships','"+rid+"')",'danger'):'')
+ for(const k of ['marriage','divorce']){
+  const date=dlg.querySelector('[name='+k+'_date]'),yr=dlg.querySelector('[name='+k+'_year]')
+  date.onchange=()=>{if(date.value)yr.value=Number(date.value.slice(0,4));yr.readOnly=!!date.value}
+  date.onchange()
+ }
+ const select=dlg.querySelector('[name=kind]')
+ const filterBox=dlg.querySelector('[name=other]')
+ if(filterBox){
+  const search=document.createElement('input');search.type='search';search.placeholder='Type to narrow the list…';search.setAttribute('aria-label','Find a relative to link')
+  const options=[...filterBox.options]
+  search.oninput=()=>{
+   const parts=search.value.toLowerCase().trim().split(/\s+/)
+   filterBox.replaceChildren(...options.filter(o=>parts.every(s=>o.textContent.toLowerCase().includes(s))))
+  }
+  filterBox.parentNode.before(search)
+ }
+ function toggle(){const t=select.value;$('union').hidden=!['spouse','partner'].includes(t);$('wedding').hidden=t!=='spouse'
+ const status=dlg.querySelector('[name=status]')
+ for(const o of status.options)o.hidden=t==='partner'&&['divorced','widowed','separated'].includes(o.value)
+ if(status.selectedOptions[0]?.hidden)status.value='former'
+ }
+ select.onchange=toggle;toggle()
 }
 function checks(ids){return '<fieldset><legend>People involved</legend>'+db.people.map(p=>field('tag_'+p.id,esc(name(p))+' · '+life(p),ids.includes(p.id),'checkbox')).join('')+'</fieldset>'}
 function tags(d){let ids=[];for(let k in d)if(k.startsWith('tag_')){ids.push(k.slice(4));delete d[k]}return ids}

@@ -183,6 +183,13 @@ dialog textarea{min-height:125px}
 .contribute p{font-size:16px;line-height:1.65;margin:0 auto 12px;text-wrap:pretty}
 .contribute em{font:italic 19px Georgia,serif;color:#795516}
 @media print{.contribute{display:none}}
+ .treehelp{max-width:760px;text-align:center;margin:-6px auto 12px;color:#36574a;font-size:15px;line-height:1.5}
+.treehelp p{margin:0 0 2px;text-wrap:balance}
+.treehelp summary{width:fit-content;max-width:100%;margin:auto;padding:5px 8px;cursor:pointer;color:#194b3d;font-weight:600;font-size:14px}
+.treehelp summary:hover{text-decoration:underline}
+.treehelp ul{margin:4px auto 10px;padding:12px 20px 12px 34px;border:1px solid #d8d2be;background:#fffef9;border-radius:12px;text-align:left}
+.treehelp li+li{margin-top:6px}
+@media(max-width:540px){.treehelp{font-size:14px}.treehelp ul{padding:10px 14px 10px 28px}}
 </style><body class=locked>
 <header><div class=mast>Thomas <i>&amp;</i> Garland<small>Family History Archive</small></div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -306,6 +313,19 @@ const visibility={spouses:true,former:true,step_parent:true,adoptive_parent:true
 const categories={spouses:'Spouses & partners',former:'Former spouses & partners',step_parent:'Stepparents',adoptive_parent:'Adoptive parents'}
 function category(r){return spouse(r)?(past(r)?'former':'spouses'):r.relationship_type}
 function enabled(r){return r.relationship_type==='parent'||(view==='branches'&&wholeFamily&&visibility[category(r)])}
+function chartHelp(fan,home){
+ const overview=fan?'':'<p><b>Tip</b> · Try three or four generations at a time. To explore a distant relative’s family, select their name and choose <b>Center tree</b>.</p>'
+ const tips=fan?
+  '<li>Start at the center and read outward. The first ring shows parents, the next shows grandparents, and each ring takes you back one more generation.</li>'+
+  '<li>The fan follows biological parents so you can trace each line of ancestry. Open <b>Branches</b> and turn on <b>Extended family</b> to see siblings, partners, stepparents and adoptive parents.</li>'+
+  '<li>Select a name and choose <b>Center tree</b> to start the fan from that person. Use <b>+</b> to read smaller names and <b>Fit</b> to see the whole fan.</li>':
+  '<li>Use <b>+</b> and <b>−</b> to zoom. Drag the chart to move around, or choose <b>Fit</b> to see everyone in the current view.</li>'+
+  '<li>Choose <b>Center</b> to bring the selected family back into view. Choose <b>Actual size</b> to return to 100% zoom.</li>'+
+  '<li>Turn on <b>Extended family</b> to see siblings and their families. Use the checkboxes to show or hide partners, stepparents and adoptive parents.</li>'
+ return '<aside class="treehelp" aria-label="Chart tips">'+overview+'<details><summary>'+(fan?'How to read the fan chart':'More tips for exploring the tree')+'</summary><ul>'+tips+
+  '<li>After centering on a relative, choose <b>Reset focus</b> to return to '+esc(home)+'.</li>'+
+  '<li>Looking for someone? Search by name under <b>People</b>. On either chart, select a name and choose <b>View full profile</b> to explore their biography, timeline, photos and sources.</li></ul></details></aside>'
+}
 function tree(){
  const byId=new Map(db.people.map(p=>[p.id,p])),up=new Map(),down=new Map()
  function add(map,a,b){if(!map.has(a))map.set(a,[]);if(!map.get(a).includes(b))map.get(a).push(b)}
@@ -348,6 +368,7 @@ function tree(){
  (pair?'<strong class="joint-label">'+pair.map(p=>esc(shortChartName(p))).join(' &amp; ')+'</strong>':'')+
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
+ chartHelp(fan,joint?siblings.map(id=>byId.get(id).first_name).join(' and '):'the starting person')+
  (fan?'':branchControls()+'<div class="dragtip">Drag to explore · Fit shows everyone · Center returns to the selected family</div>')+
  '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(fan&&levels===1?' · No biological parents recorded.':'')+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
  if(fan)drawFan(root,Math.max(2,levels))

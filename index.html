@@ -161,14 +161,13 @@ dialog textarea{min-height:125px}
 .gateway{max-width:440px;margin:0 auto;text-align:center;padding:clamp(22px,4vw,40px);box-shadow:0 10px 28px #28331b0d}
 .gateway h1{font-size:34px;margin-top:10px}
 .gateway label{text-align:left;font-weight:600}
-.gateway input,#issued{width:100%;font-weight:400;padding:12px 10px}
+.gateway input:not([type=checkbox]){width:100%;font-weight:400;padding:12px 10px}
 .gateway button{padding:12px}
 .gateway small{font-size:13px}
 #gateError{color:#973d2f;font-size:14px}
-#issued{font-family:monospace;font-size:clamp(13px,3.6vw,19px)}
-.passline small{display:block}
-.passline>div{min-width:0;flex:1;overflow-wrap:anywhere}
-#passList hr{border:none;border-top:1px solid #d6cdbb;margin:24px 0}
+.gateway label.showpass{font-size:14px;font-weight:400;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.gateway .showpass input{margin:0}
+#accessPanel hr{border:none;border-top:1px solid #d6cdbb;margin:24px 0}
 #nav .manage{border:1px solid #d7bf90;color:#ffe5ae}
 @media(max-width:860px){#nav button{padding:7px 8px;font-size:13px}}
 </style><body class=locked>
@@ -656,11 +655,9 @@ function form(title,html,action,label='Save',extra=''){
  let f=dlg.querySelector('form')
  f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;let b=f.querySelector('button');b.disabled=true;$('alert').textContent='';try{if(token)await renew();let d=Object.fromEntries(new FormData(f));for(let k in d)if(typeof d[k]==='string')d[k]=d[k].trim()||null;await action(d,f);dlg.close();search.value='';await load()}catch(e){fail(e)}finally{busy=false;b.disabled=false}}
 }
-let familyCode='',familySince=0,lastCheck=0,checking=false
+let readerSession='',familySince=0,lastCheck=0,checking=false
 const readerPath='/functions/v1/family-reader'
-const unlocked=()=>Boolean(token||familyCode)
-const passURL='/rest/v1/family_passes'
-const codeAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const unlocked=()=>Boolean(token||readerSession)
 function locked(){
  document.body.classList.add('locked')
  document.body.classList.remove('onprofile')
@@ -672,25 +669,26 @@ function locked(){
  $('login').textContent='Editor sign in'
  content.innerHTML=`<section class="box gateway">
  <svg aria-hidden="true" width="92" height="49" viewBox="0 0 114 60" fill="none" stroke="#957443" stroke-width="2"><path d="M57 54V35L30 20M57 35L84 20M30 20L10 6M30 20L47 6M84 20L67 6M84 20L104 6"/>${[[57,54],[30,20],[84,20],[10,6],[47,6],[67,6],[104,6]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#fffdf7"/>').join('')}</svg>
- <h1>Family sign in</h1><p class=muted>Enter the code shared with your family to explore the private archive.</p>
- <form id=familyForm><label>Family code<input name=code type=password required maxlength=64 autocapitalize=characters autocomplete=current-password spellcheck=false placeholder="Paste your code"></label>
+ <h1>Family sign in</h1><p class=muted>Enter the family password to explore the private archive.</p>
+ <form id=familyForm><label>Family password<input name=familyPassword type=password required maxlength=128 autocapitalize=none autocomplete=current-password spellcheck=false placeholder="Enter password"></label>
+ <label class=showpass><input type=checkbox onchange="this.form.elements.familyPassword.type=this.checked?'text':'password'"> Show password</label>
  <button class=green>View archive</button><p role=alert id=gateError></p></form>
  <small>Read-only access · Refreshing signs you out</small></section>`
  $('familyForm').onsubmit=async e=>{
   e.preventDefault()
   if(busy)return
-  const f=e.target,code=f.elements.code.value.toUpperCase().replace(/[\s-]/g,'')
-  if(!/^[A-HJ-NP-Z2-9]{24}$/.test(code)){$('gateError').textContent='Enter all 24 letters and numbers from your family code.';return}
+  const f=e.target
   const b=f.querySelector('button')
   b.disabled=busy=true;b.textContent='Opening…';$('gateError').textContent=''
   $('login').disabled=true
   try{
-   const data=await request(readerPath,'POST',{purpose:'read',code})
-   if(!data?.people||!f.isConnected)return
-   f.reset();familyCode=code;familySince=lastCheck=Date.now()
+   const {session:ticket,archive:data}=await request(readerPath,'POST',{purpose:'login',password:f.elements.familyPassword.value})
+   if(!f.isConnected)return
+   if(!data?.people||!ticket)throw Error('Unable to open archive.')
+   f.reset();readerSession=ticket;familySince=lastCheck=Date.now()
    route();await load(data)
   }catch(err){
-   if(f.isConnected)$('gateError').textContent=err.status===403?'This code is invalid or has been revoked. Ask for a new code.':'Unable to open the archive. Please try again.'
+   if(f.isConnected)$('gateError').textContent=err.status===429?'Too many attempts. Please try again in five minutes.':err.status===403?'Incorrect password or family access is paused.':'Unable to open the archive. Please try again.'
   }finally{busy=b.disabled=$('login').disabled=false;b.textContent='View archive'}
  }
 }
@@ -704,25 +702,26 @@ async function login(){
  },'Sign in')
 }
 function lockArchive(message=''){
+ if(readerSession)request(readerPath,'POST',{purpose:'logout',session:readerSession}).catch(()=>{})
  if(token)request('/auth/v1/logout?scope=local','POST').catch(()=>{})
  ++epoch;loading=false
  releasePhotos();clearBlob();dlg.close();dlg.replaceChildren()
  $('printLife')?.remove()
- token=refresh=familyCode=focusId=filter=familyId=surname=genFilter=search.value=''
+ token=refresh=readerSession=focusId=filter=familyId=surname=genFilter=search.value=''
  history.replaceState(null,'','#fan')
  db=Object.fromEntries(tables.map(t=>[t,[]]));pan=null;tab=0;view='fan';section='Overview';scale=1;branchZoom=null;familyDetails=false
  locked();warn(message);window.scrollTo(0,0)
 }
 $('login').onclick=()=>unlocked()?lockArchive():login()
 async function verifyReader(){
- if(!familyCode||document.hidden)return
+ if(!readerSession||document.hidden)return
  const now=Date.now()
  if(now-familySince>4*60*60*1000)return lockArchive('Please sign in again.')
  if(checking||now-lastCheck<30000)return
  const n=epoch
  checking=true
  try{
-  const ok=await request(readerPath,'POST',{purpose:'check',code:familyCode})
+  const ok=await request(readerPath,'POST',{purpose:'check',session:readerSession})
   if(n===epoch&&ok===true)lastCheck=Date.now()
   else if(n===epoch)lockArchive('Please sign in again.')
  }catch(e){
@@ -734,57 +733,54 @@ document.addEventListener('visibilitychange',verifyReader)
 window.addEventListener('pageshow',e=>{if(e.persisted&&unlocked())lockArchive()})
 async function fetchMedia(m){
  if(token){await renew();return request('/storage/v1/object/authenticated/'+pathFor(m.file_path),'GET',undefined,{},true)}
- if(!familyCode)throw Error('Please sign in.')
+ if(!readerSession)throw Error('Please sign in.')
  const n=epoch
- try{return await request(readerPath,'POST',{purpose:'file',code:familyCode,id:m.id},{},true)}
+ try{return await request(readerPath,'POST',{purpose:'file',session:readerSession,id:m.id},{},true)}
  catch(e){if(e.status===403&&epoch===n)await verifyReader();throw Error('File unavailable.')}
 }
 async function familyAccess(){
  if(!token||busy)return
- modal('<h2>Family access</h2><div id=passList>Loading…</div>')
- const area=$('passList')
+ modal('<h2>Family access</h2><div id=accessPanel>Checking access…</div>')
+ const area=$('accessPanel')
  try{
   await renew()
-  const passes=await request(passURL+'?select=id,label,created_at&order=created_at.desc')
+  const {enabled}=await request(readerPath,'POST',{purpose:'manage',operation:'status'})
   if(!area.isConnected||!dlg.open)return
-  area.innerHTML=`<p>Create a code for each household. Anyone with a code can read both sides of the tree, including living relatives, and download files. Your notes and research notebook stay private.</p>
-  <form id=newPass><label>Family or household name<input name=label placeholder="For example, Garland family" required maxlength=64 autocomplete=off></label><button class=green>Create code</button></form>
-  <hr><h3>Active codes</h3>`+(passes.length?passes.map(p=>'<div class="row spread passline"><div><b>'+esc(p.label)+'</b><small>Created '+esc(new Date(p.created_at).toLocaleDateString())+'</small></div>'+action('Revoke','revokePass',p.id,'danger')+'</div>').join(''):'<p class=muted>No active codes.</p>')
-  $('newPass').onsubmit=createPass
+  area.innerHTML=`<div class=eyebrow>${enabled?'Family sign-in is on':'Family sign-in is paused'}</div>
+  <p>Anyone with the family password can view both sides of the tree, including living relatives, and download files. Editing, private notes and your research notebook stay with you.</p>
+  <div class=row><button class=outline onclick="copyAddress(this)">Copy website link</button>${enabled?'<button class=danger id=pauseReading>Pause access</button>':''}</div>
+  <hr><h3>${enabled?'Change the family password':'Set a family password'}</h3>
+  <p class=muted>Use a unique password of at least 10 characters. Share it privately. Changing the password or pausing access ends existing reader sessions.</p>
+  <form id=updateFamily><label>New family password<input type=password name=nextPass autocomplete=new-password minlength=10 maxlength=128 required></label>
+  <label>Confirm password<input type=password name=confirmPass autocomplete=new-password minlength=10 maxlength=128 required></label>
+  <button class=green>${enabled?'Change password':'Enable family access'}</button></form>`
+  if(enabled)$('pauseReading').onclick=()=>{if(confirm('Pause family sign-in and end existing reader sessions? You can set a new password to resume access.'))managePassword('pause')}
+  $('updateFamily').onsubmit=e=>{
+   e.preventDefault()
+   const fields=e.target.elements
+   if(fields.nextPass.value.trim().length<10)return fail(Error('Use at least 10 characters.'))
+   if(fields.nextPass.value!==fields.confirmPass.value)return fail(Error('Passwords do not match.'))
+   managePassword('change',fields.nextPass.value)
+  }
  }catch(e){fail(e)}
 }
-async function createPass(e){
- e.preventDefault()
+async function copyAddress(b){
+ const address=location.origin+location.pathname
+ try{await navigator.clipboard.writeText(address);b.textContent='Link copied'}catch{prompt('Copy website link',address)}
+}
+async function managePassword(operation,password){
  if(!token||busy)return
- const f=e.target,label=f.elements.label.value.trim()
- if(!label)return fail(Error('Enter a family or household name.'))
- const b=f.querySelector('button')
- b.disabled=busy=true
- const close=dlg.querySelector('.close')
- close.disabled=true
+ const area=$('accessPanel')
+ busy=true
+ area.querySelectorAll('button').forEach(b=>b.disabled=true)
  try{
   await renew()
-  const code=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>codeAlphabet[b&31]).join('')
-  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))
-  const code_hash=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
-  if(!dlg.open||!f.isConnected||!token)return
-  await request(passURL,'POST',{label,code_hash},{Prefer:'return=minimal'})
-  if(!f.isConnected||!token)return
-  const shown=code.match(/.{4}/g).join('-')
-  modal('<div class=eyebrow>Read-only access</div><h2>'+esc(label)+'</h2><p>Copy this code now. You can revoke it later, but you can only see it once.</p><label>Family code<input id=issued readonly value="'+shown+'" onclick="this.select()"></label><div class=row>'+btn('Copy code','copyPass(this)','green')+btn('Copy invite','copyPass(this,true)','outline')+'</div><p class=muted>The invite includes the website address and this code. Share it privately with trusted relatives.</p>'+btn('Done','familyAccess()','outline'))
- }catch(err){fail(err)}finally{busy=b.disabled=close.disabled=false}
-}
-async function copyPass(button,invite=false){
- const code=$('issued').value
- const text=invite?'Thomas & Garland Family History Archive\n'+location.origin+location.pathname+'\n\nEnter this private family code and choose View archive.\n'+code+'\nPlease keep this code within the family.':code
- try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{prompt('Copy and share privately',text)}
-}
-async function revokePass(id){
- if(!token||busy||!confirm('Revoke this household’s code? Anyone using it will lose access. Saved copies cannot be recalled.'))return
- busy=true
- try{await renew();await request(passURL+'?id=eq.'+id,'DELETE')}
- catch(e){fail(e);return}finally{busy=false}
- if(dlg.open)familyAccess()
+  if(!area.isConnected||!token||!dlg.open)return
+  const {enabled}=await request(readerPath,'POST',{purpose:'manage',operation,password})
+  if(enabled!==(operation==='change'))throw Error('Unable to change access.')
+  if(!area.isConnected||!token||!dlg.open)return
+  modal('<h2>'+(enabled?'Family password saved':'Family access paused')+'</h2><p>'+(enabled?'Your family can use the new password to sign in.':'Set a new password in Family access when you’re ready to resume sharing.')+'</p>'+btn('Done','dlg.close()','green'))
+ }catch(e){fail(e)}finally{busy=false;area.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 dlg.addEventListener('close',()=>{if(!dlg.open)dlg.replaceChildren()})
 const write=async(t,d,id)=>{let a=await request('/rest/v1/'+t+(id?'?id=eq.'+id:''),id?'PATCH':'POST',d,{Prefer:'return=representation'});if(!a.length)throw Error('No record saved. Check editor permissions.');return a[0]}

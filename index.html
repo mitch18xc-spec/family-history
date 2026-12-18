@@ -214,6 +214,9 @@ function familyName(p){
  return nameParts(birth?'('+birth+')':'',p?.last_name,p?.suffix)
 }
 const name=p=>nameParts(p?.first_name,p?.middle_name,familyName(p))
+const chartSurname=p=>birthSurname(p)||p?.last_name||''
+const chartName=p=>nameParts(p?.first_name,p?.middle_name,chartSurname(p),p?.suffix)
+const shortChartName=p=>nameParts(p?.first_name,chartSurname(p),p?.suffix)
 function searchNames(p){
  if(!p)return ''
  const names=[name(p)]
@@ -278,7 +281,9 @@ function draw(){
 }
 function options(v){return db.people.map(p=>'<option value="'+p.id+'" '+(p.id===v?'selected':'')+'>'+esc(name(p))+' · '+life(p)+'</option>').join('')}
 function chip(id){return person(id)?btn(name(person(id)),"visit('"+id+"')",'chip'):''}
-function card(p,highlight=false){return '<button data-id="'+p.id+'" class="card '+(p.id===focusId||highlight===true?'active':'')+'" onclick="profile(\''+p.id+'\')"><span class=avatar>'+esc((p.first_name[0]+p.last_name[0]).toUpperCase())+'</span><span><b>'+esc(name(p))+'</b><small>'+life(p)+'</small></span></button>'}
+function card(p,highlight=false,chart=false){
+ const last=chart?chartSurname(p):p.last_name
+ return '<button data-id="'+p.id+'" class="card '+(p.id===focusId||highlight===true?'active':'')+'" onclick="profile(\''+p.id+'\')"><span class=avatar>'+esc((p.first_name[0]+last[0]).toUpperCase())+'</span><span><b>'+esc(chart?chartName(p):name(p))+'</b><small>'+life(p)+'</small></span></button>'}
 function empty(title,copy,action=''){content.innerHTML='<section class="box empty"><svg viewBox="0 0 130 62"><path d="M65 59V35M65 35L34 15M65 35L96 15M34 15L10 32M96 15L120 32"/>'+[[65,51],[34,14],[96,14],[10,32],[120,32]].map(([x,y])=>'<circle fill="#faf6ed" cx="'+x+'" cy="'+y+'" r="8"/>').join('')+'</svg><h2>'+title+'</h2><p>'+copy+'</p>'+action+'</section>'}
 const match=(...args)=>args.join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
 function render(){if(!unlocked())return;renderList();portraits()}
@@ -291,7 +296,7 @@ function renderList(){
  if(!db.people.length)return empty(token?'Start your family tree':'Our family archive',token?'Add one relative, then open their profile to connect parents, partners and children.':'No relatives have been added yet.',token?btn('Add first person','editPerson()','green'):'')
  if(tab===2)return directory(list)
  if(!list.length)return empty('No matches','Try another name or place.')
- if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(card).join('')+'</div>';return}
+ if(tab===2||search.value.trim()){content.innerHTML='<div class=grid>'+list.map(p=>card(p)).join('')+'</div>';return}
 
  tree()
 }
@@ -340,7 +345,7 @@ function tree(){
  const toggles=Object.entries(categories).map(([k,v])=>'<label class=familytoggle><input type=checkbox '+(visibility[k]?'checked':'')+' onchange="visibility.'+k+'=this.checked;branchZoom=null;render()"> '+v+'</label>').join('')
  content.innerHTML='<div class="row chartbar">'+
  (!fan?'<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>'+(wholeFamily?toggles:''):'')+
- (pair?'<strong class="joint-label">'+pair.map(p=>esc(nameParts(p.first_name,familyName(p)))).join(' &amp; ')+'</strong>':'')+
+ (pair?'<strong class="joint-label">'+pair.map(p=>esc(shortChartName(p))).join(' &amp; ')+'</strong>':'')+
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
  (fan?'':branchControls()+'<div class="dragtip">Drag to explore · Fit shows everyone · Center returns to the selected family</div>')+
@@ -360,15 +365,13 @@ function drawFan(root,levels){
  const colors=[['#a9cbbb','#c2dbce','#d4e7dc','#e3eee5','#cedfd3','#e4eee5','#c4dacf'],['#e6bc8f','#efd2ad','#f4dfc4','#f8ebd7','#f1dcc2','#faf0dd','#efd5b2']]
  let markup=''
  function label(p,x,y,angle,width,h,center=false){
-  const birth=birthSurname(p),surname=familyName(p)
-  const names=birth&&surname.length>16&&h>60?['('+birth+')',nameParts(p.last_name,p.suffix)]:[surname]
-  const lines=[nameParts(p.first_name,p.middle_name),...names,life(p)],last=lines.length-1
+  const lines=[nameParts(p.first_name,p.middle_name),nameParts(chartSurname(p),p.suffix),life(p)],last=lines.length-1
   const size=Math.min(center?22:19,h/(lines.length*1.4),width/(.55*Math.max(...lines.map(s=>s.length))))
   return '<g transform="translate('+x+' '+y+') rotate('+angle+')" text-anchor="middle" fill="'+(center?'#fffaf0':'#173e33')+'" style="pointer-events:none">'+lines.map((s,i)=>'<text y="'+((i-last/2)*size*1.23+size*.32)+'" font-family="'+(i===last?'system-ui':'Georgia')+'" font-size="'+(i===last?size*.73:size)+'" '+(i>0&&i<last?'font-weight="bold"':'')+'>'+esc(s)+'</text>').join('')+'</g>'
  }
  function wrap(p,shape,txt){
   if(!p)return '<path d="'+shape+'" fill="#ece9de" stroke="#faf8f0" stroke-width="3"/>'
-  return '<g class=sector data-id="'+p.id+'" tabindex="0" role="button" aria-label="'+esc(name(p)+' '+life(p))+'" onclick="profile(\''+p.id+'\')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.onclick()}"><title>'+esc(name(p)+' · '+life(p))+'</title>'+shape+txt+'</g>'
+  return '<g class=sector data-id="'+p.id+'" tabindex="0" role="button" aria-label="'+esc(chartName(p)+' '+life(p))+'" onclick="profile(\''+p.id+'\')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.onclick()}"><title>'+esc(chartName(p)+' · '+life(p))+'</title>'+shape+txt+'</g>'
  }
  function ring(node,d,i){
   if(d>=levels)return
@@ -387,7 +390,7 @@ function drawFan(root,levels){
   root.pair.forEach((p,i)=>{
    const top=i===0,cy=Y+(top?-42:42)
    const path='M'+(X-105)+' '+Y+'a105 105 0 0 '+(top?1:0)+' 210 0Z'
-   const full=nameParts(p.first_name,familyName(p))
+   const full=shortChartName(p)
    const text='<g fill="#fffaf0" text-anchor="middle" pointer-events="none"><text x="'+X+'" y="'+cy+'" font-family="Georgia" font-size="'+Math.min(20,290/full.length)+'">'+esc(full)+'</text><text x="'+X+'" y="'+(cy+19)+'" font-size="13">'+esc(year(p,'birth')?life(p):p.is_living?'Living':'')+'</text></g>'
    markup+=wrap(p,'<path d="'+path+'" fill="'+(top?'#17483b':'#306352')+'" stroke="#fffaf0" stroke-width="2"/>',text)
   })
@@ -606,7 +609,7 @@ function drawPedigree(nodes,extended){
   const d=m.rank===n.rank+1?'M'+(n.x+104)+' '+n.y+'H'+(m.x-104):'M'+(n.x+80)+' '+(n.y-52)+'v-12H'+(m.x-80)+'v12'
   stroke(type,d,[n,m])
  }
- $('stage').innerHTML='<div id=diagram class="'+(extended?'family':'direct')+'" style="position:relative;width:'+width+'px;height:'+(y+72)+'px"><svg id=links width="100%" height="100%" aria-hidden=true>'+lines.join('')+'</svg>'+nodes.map(n=>'<div data-index="'+n.index+'" class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.active)+'</div>').join('')+'</div>'
+ $('stage').innerHTML='<div id=diagram class="'+(extended?'family':'direct')+'" style="position:relative;width:'+width+'px;height:'+(y+72)+'px"><svg id=links width="100%" height="100%" aria-hidden=true>'+lines.join('')+'</svg>'+nodes.map(n=>'<div data-index="'+n.index+'" class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.active,true)+'</div>').join('')+'</div>'
  const diagram=$('diagram')
  let longNames=[...diagram.querySelectorAll('.twig b')]
  for(const size of [14,13,12]){
@@ -870,7 +873,7 @@ function dates(p,k,label){return field(k+'_date',label+' date',p[k+'_date'],'dat
 function checkYear(d,k){let y=k+'_year';if(d[k+'_date'])d[y]=+d[k+'_date'].slice(0,4);if(d[y]!=null&&(+d[y]<1||+d[y]>9999))throw Error('Enter a year between 1 and 9999.')}
 function editPerson(id){
  let p=person(id)||{is_living:true}
- form(id?'Edit person':'Add person',field('first_name','First name',p.first_name,'text',true)+field('middle_name','Middle name',p.middle_name)+field('last_name','Last name',p.last_name,'text',true)+field('maiden_name','Birth surname (if different)',p.maiden_name)+"<small>Shown in parentheses before the last name.</small>"+dates(p,'birth','Birth')+field('birth_place','Birthplace',p.birth_place)+field('is_living','Living or status unknown',p.is_living,'checkbox')+dates(p,'death','Death')+field('death_place','Place of death',p.death_place)+field('occupation','Occupation',p.occupation)+field('burial_place','Burial place',p.burial_place)+field('military_service','Military service',p.military_service)+field('notes','Private notes',p.notes,'area'),async d=>{
+ form(id?'Edit person':'Add person',field('first_name','First name',p.first_name,'text',true)+field('middle_name','Middle name',p.middle_name)+field('last_name','Last name',p.last_name,'text',true)+field('maiden_name','Birth surname (if different)',p.maiden_name)+"<small>Charts use the birth surname when entered. Profiles show both surnames.</small>"+dates(p,'birth','Birth')+field('birth_place','Birthplace',p.birth_place)+field('is_living','Living or status unknown',p.is_living,'checkbox')+dates(p,'death','Death')+field('death_place','Place of death',p.death_place)+field('occupation','Occupation',p.occupation)+field('burial_place','Burial place',p.burial_place)+field('military_service','Military service',p.military_service)+field('notes','Private notes',p.notes,'area'),async d=>{
  if(!d.first_name||!d.last_name)throw Error('Enter a first and last name.')
  checkYear(d,'birth');checkYear(d,'death');d.is_living=!!d.is_living;d.is_public=false
  if(d.is_living&&(d.death_year||d.death_place))throw Error('Living or unknown records must be private and have no death details.')
@@ -943,7 +946,7 @@ function groups(id,wide=false){
 }
 function familyMap(id){
  const parents=parentLinks(id),children=childLinks(id),unions=partnerLinks(id)
- const tile=(who,caption,style)=>'<button class="maptile '+style+'" onclick="familyOf(\''+who+'\')"><small>'+esc(caption)+'</small>'+esc(name(person(who)))+'</button>'
+ const tile=(who,caption,style)=>'<button class="maptile '+style+'" onclick="familyOf(\''+who+'\')"><small>'+esc(caption)+'</small>'+esc(chartName(person(who)))+'</button>'
  const row=items=>'<div class=maprow>'+items.join('')+'</div>'
  const groups=new Map()
  for(const r of unions)groups.set(other(r,id),{caption:relationTitle(r,id),kids:[],style:category(r)})
@@ -960,7 +963,7 @@ function familyMap(id){
  const sibs=siblingsOf(id).map(s=>tile(s.who,s.label,'parent'))
  if(!parents.length&&!units.length&&!sibs.length)return ''
  return '<div class=familymap>'+(parents.length?row(parents.map(r=>tile(r.person_id,relationTitle(r,id),r.relationship_type)))+'<div class=stemline></div>':'')+
- '<button class=mapcenter onclick="profile(\''+id+'\')">'+esc(name(person(id)))+'</button>'+
+ '<button class=mapcenter onclick="profile(\''+id+'\')">'+esc(chartName(person(id)))+'</button>'+
  (units.length?'<div class=stemline></div>'+row(units):'')+
  (sibs.length?'<h3>Siblings</h3>'+row(sibs):'')+
  '<p class=muted>Select a relative to explore their family. Children can appear under more than one parent.</p></div>'

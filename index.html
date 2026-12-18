@@ -183,6 +183,32 @@ dialog textarea{min-height:125px}
 .contribute p{font-size:16px;line-height:1.65;margin:0 auto 12px;text-wrap:pretty}
 .contribute em{font:italic 19px Georgia,serif;color:#795516}
 @media print{.contribute{display:none}}
+.branchmodes{display:flex;justify-content:center;gap:4px;width:fit-content;max-width:100%;margin:0 auto 13px;padding:4px;background:#fffef9;border:1px solid #d8d2be;border-radius:12px}
+.branchmodes button{font-size:15px;line-height:1.25;padding:10px 16px}
+.branchmodes button[aria-pressed=true]{background:#194b3d;color:#fffdf5}
+.filterbtn{font-size:14px;padding:6px 13px;background:#fffef9}
+#branchFilters{max-width:860px;margin:0 auto 12px;border:1px solid #d8d2be;border-radius:14px;padding:18px 22px 0;background:#fffef9}
+.filtergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.filtergrid fieldset{padding:0 4px;min-width:0;max-height:none;overflow:visible;border:0;border-radius:0;margin:0}
+.filtergrid legend{font:19px/1.2 Georgia,serif;padding:0;margin-bottom:6px;color:#194b3d}
+.filtergrid .familytoggle{padding:4px 0;font-size:14px}
+.filtergrid .familytoggle input{margin:0;flex:none}
+#branchFilters .row{border-top:1px solid #e1ddcf;padding-top:10px;gap:10px}
+#branchFilters small{flex:1 1 280px;font-size:13px}
+#branchFilters button{padding:7px 11px;font-size:14px}
+.branchsummary{text-align:center;color:#516459;font-size:14px;margin:0 auto 10px;text-wrap:balance}
+.branchsummary strong{color:#194b3d}
+.branchsummary+.familykey{margin:-2px auto 9px;gap:6px 16px}
+@media(max-width:710px){
+ .branchmodes{display:grid;width:100%;grid-template-columns:1fr 1fr}
+ .branchmodes button{padding:9px 3px;font-size:14px}
+ #branchFilters{padding:14px 14px 0}
+ .filtergrid{grid-template-columns:1fr;gap:13px}
+ .filtergrid fieldset{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+ .filtergrid legend{font-size:18px}
+ .filtergrid .familytoggle{font-size:13px;line-height:1.25;min-height:34px}
+ .branchsummary+.familykey{font-size:12px;gap:4px 12px}
+}
 </style><body class=locked>
 <header><div class=mast>Thomas <i>&amp;</i> Garland<small>Family History Archive</small></div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -305,7 +331,200 @@ const slot=p=>Number(p.chart_slot||p.notes?.match(/IMG_8365\.webp, position (\d+
 const visibility={spouses:true,former:true,step_parent:true,adoptive_parent:true}
 const categories={spouses:'Spouses & partners',former:'Former spouses & partners',step_parent:'Stepparents',adoptive_parent:'Adoptive parents'}
 function category(r){return spouse(r)?(past(r)?'former':'spouses'):r.relationship_type}
-function enabled(r){return r.relationship_type==='parent'||(view==='branches'&&wholeFamily&&visibility[category(r)])}
+function enabled(r){
+ if(r.relationship_type==='parent')return true
+ if(view!=='branches'||!wholeFamily)return false
+ if(branchMode==='classic')return visibility[category(r)]
+ const f=choices[branchMode]
+ return r.relationship_type==='step_parent'?f?.stepparents:r.relationship_type==='adoptive_parent'&&f?.adoptive
+}
+const branchViews={direct:'Direct ancestry',immediate:'Immediate families',entire:'Entire family',classic:'Classic'}
+const relativeGroups=[
+ ['Blood relatives',{siblings:'Siblings',half:'Half-siblings',aunts:'Aunts & uncles',cousins:'Cousins',nieces:'Nieces & nephews',descendants:'Children & descendants'}],
+ ['Marriage & partnerships',{spouses:'Spouses',partners:'Unmarried partners',former:'Former spouses',exPartners:'Former partners'}],
+ ['Additional family relationships',{adoptive:'Adoptive parents',stepparents:'Stepparents',stepchildren:'Stepchildren',stepsiblings:'Stepsiblings'}]
+]
+function preset(mode){
+ const immediate=['siblings','half','aunts','spouses','partners','adoptive']
+ return Object.fromEntries(relativeGroups.flatMap(([,group])=>Object.keys(group).map(k=>[k,mode==='entire'||immediate.includes(k)])))
+}
+function defaultBranchView(){
+ try{if(localStorage.getItem('archive.classicBranches')==='yes')return 'classic'}catch{}
+ return 'immediate'
+}
+let branchMode=defaultBranchView(),lastExtended='immediate',filtersOpen=false,entireLimit=0
+const choices={immediate:preset('immediate'),entire:preset('entire')}
+function setBranchMode(mode,open=false){
+ if(!Object.keys(branchViews).includes(mode))return
+ const old=branchMode
+ branchMode=mode
+ if(choices[mode])lastExtended=mode
+ if(old!==mode)filtersOpen=open
+ if(mode==='classic'&&old!==mode)wholeFamily=true
+ if(mode!=='classic')wholeFamily=mode!=='direct'
+ try{
+  if(mode==='classic')localStorage.setItem('archive.classicBranches','yes')
+  else localStorage.removeItem('archive.classicBranches')
+ }catch{}
+ branchZoom=null;scale=1;render()
+}
+function toggleExtended(on){
+ setBranchMode(on?lastExtended:'direct',on)
+}
+function setBranchFilter(key,checked){
+ const filters=choices[branchMode]
+ if(!filters)return
+ if(key==='reset')choices[branchMode]=preset(branchMode)
+ else{
+  filters[key]=checked
+  if(key==='cousins'&&checked)filters.aunts=true
+  if(key==='aunts'&&!checked)filters.cousins=false
+  if(key==='nieces'&&checked&&!filters.siblings&&!filters.half)filters.siblings=filters.half=true
+  if(!filters.siblings&&!filters.half)filters.nieces=false
+  if(key==='stepsiblings'&&checked)filters.stepparents=true
+  if(key==='stepparents'&&!checked)filters.stepsiblings=false
+ }
+ render()
+ document.querySelector('[data-filter="'+key+'"]')?.focus({preventScroll:true})
+}
+function modeBar(){
+ return '<div class="branchmodes" role="group" aria-label="Branch view">'+Object.entries(branchViews).map(([k,label])=>'<button type=button '+(k==='classic'?'title="Use the original Branches layout and controls on this browser" ':'')+'aria-pressed="'+(k===branchMode)+'" onclick="setBranchMode(\''+k+'\')">'+label+'</button>').join('')+'</div>'
+}
+function toggleFilters(button){
+ filtersOpen=!filtersOpen
+ $('branchFilters').hidden=!filtersOpen
+ button.setAttribute('aria-expanded',String(filtersOpen))
+ button.textContent=button.textContent.slice(0,-1)+(filtersOpen?'▴':'▾')
+}
+function filterButton(){
+ const filters=choices[branchMode],defaults=preset(branchMode)
+ const changed=filters&&Object.keys(filters).some(k=>filters[k]!==defaults[k])
+ return '<label class=familytoggle><input type=checkbox '+(filters?'checked':'')+' onchange="toggleExtended(this.checked)"> Extended family</label>'+
+ (filters?'<button class="outline filterbtn" aria-expanded="'+filtersOpen+'" aria-controls="branchFilters" onclick="toggleFilters(this)">Filters'+(changed?' · Custom':'')+' '+(filtersOpen?'▴':'▾')+'</button>':'')
+}
+function filterPanel(){
+ const filters=choices[branchMode]
+ if(!filters)return ''
+ return '<section id=branchFilters '+(filtersOpen?'':'hidden')+'><div class=filtergrid>'+relativeGroups.map(([title,group])=>'<fieldset><legend>'+esc(title)+'</legend>'+Object.entries(group).map(([k,label])=>'<label class=familytoggle><input type=checkbox data-filter="'+k+'" '+(filters[k]?'checked':'')+' onchange="setBranchFilter(\''+k+'\',this.checked)"> '+esc(label)+'</label>').join('')+'</fieldset>').join('')+'</div>'+
+ '<div class="row spread"><small>Showing cousins also shows aunts and uncles. Someone with more than one connection can still appear.</small>'+btn('Reset filters',"setBranchFilter('reset')",'outline')+'</div></section>'
+}
+function branchKey(types){
+ const labels={parent:'Biological',spouses:'Spouse / partner',former:'Former spouse / partner',adoptive_parent:'Adoptive',step_parent:'Step'}
+ return '<div class=familykey>'+Object.entries(labels).filter(([k])=>types.has(k)).map(([k,label])=>'<span class=keyline style="--ink:'+inks[k]+';--dash:'+(dashes[k]?'dashed':'solid')+'">'+label+'</span>').join('')+'</div>'
+}
+function partnershipVisible(r,f){
+ if(r.relationship_type==='partner')return past(r)?f.exPartners:f.partners
+ return past(r)?f.former:f.spouses
+}
+function newBranches(root,levels,byId){
+ const f=choices[branchMode],entire=branchMode==='entire'
+ const top=entire&&!entireLimit?-Infinity:1-levels
+ const nodes=new Map(),edges=new Map(),kinds=new Set()
+ const focus=(root.pair||[root.p]).map(p=>p.id)
+ function link(a,b,r,delta){
+  if(!edges.has(a))edges.set(a,[])
+  edges.get(a).push({id:b,r,delta})
+ }
+ for(const r of db.relationships){
+  const a=r.person_id,b=r.related_person_id
+  if(!byId.has(a)||!byId.has(b)||a===b)continue
+  const d=spouse(r)?0:1
+  link(a,b,r,d);link(b,a,r,-d)
+ }
+ const links=id=>edges.get(id)||[]
+ function put(id,row,role){
+  if(row<top||nodes.has(id))return
+  nodes.set(id,{p:byId.get(id),row,role,direct:role==='line',active:focus.includes(id),parents:[],mates:[]})
+ }
+ // Keep the same order as the fan chart for the ancestral lines.
+ function seed(n){
+  put(n.p.id,1-n.d,'line')
+  if(n.d<levels)n.kids.forEach(seed)
+ }
+ seed(root)
+ focus.forEach(id=>put(id,0,'line'))
+ if(top===-Infinity)for(const [id,n] of nodes){
+  for(const e of links(id))if(e.delta===-1&&enabled(e.r))put(e.id,n.row-1,'line')
+ }
+ const line=[...nodes.values()]
+ const bio=id=>links(id).filter(e=>e.delta===-1&&e.r.relationship_type==='parent').map(e=>e.id)
+ const parents=focus.map(bio)
+ function siblingClass(id){
+  const ids=bio(id)
+  const half=parents.some(ps=>ps.length>1&&ids.length>1&&ids.filter(i=>ps.includes(i)).length===1)
+  return half?'half':'siblings'
+ }
+ // Classify each collateral branch by its first link away from the direct line.
+ // An unknown second parent is insufficient evidence to label a half-sibling.
+ const roles=new Map()
+ for(const n of line){
+  if(n.row>=0)continue
+  const step=links(n.p.id).some(e=>e.delta===1&&e.r.relationship_type==='step_parent'&&nodes.get(e.id)?.direct)
+  for(const e of links(n.p.id)){
+   if(e.delta!==1||nodes.has(e.id))continue
+   const key=step||e.r.relationship_type==='step_parent'?'stepsiblings':n.row===-1?siblingClass(e.id):'aunts'
+   if(!roles.has(e.id)||key!=='stepsiblings')roles.set(e.id,key)
+  }
+ }
+ for(const id of focus)for(const e of links(id)){
+  if(e.delta===1)roles.set(e.id,e.r.relationship_type==='step_parent'?'stepchildren':'descendants')
+ }
+ // Use the same current-marriage rule as the profile's family map. This
+ // classifies step relatives without creating extra parent or spouse records.
+ for(const id of focus){
+  for(const s of siblingsOf(id))if(s.label==='Stepsibling'&&!roles.has(s.who))roles.set(s.who,'stepsiblings')
+  for(const e of links(id))if(e.delta===0&&e.r.relationship_type==='spouse'&&e.r.union_status==='current'&&!past(e.r)){
+   for(const c of links(e.id))if(c.delta===1&&!roles.has(c.id))roles.set(c.id,'stepchildren')
+  }
+ }
+ for(const [id,role] of roles){
+  const next=role==='aunts'||role==='cousins'?'cousins':role==='siblings'||role==='half'||role==='nieces'?'nieces':'descendants'
+  for(const e of links(id))if(e.delta===1&&!nodes.has(e.id)&&!roles.has(e.id))roles.set(e.id,next)
+ }
+ function allowed(e){
+  const t=e.r.relationship_type
+  if(!e.delta)return partnershipVisible(e.r,f)
+  if(t==='adoptive_parent')return f.adoptive
+  if(t==='step_parent'){
+   if(e.delta<0)return f.stepparents
+   return roles.get(e.id)==='stepsiblings'?f.stepsiblings:f.stepchildren
+  }
+  return t==='parent'
+ }
+ // Start with the direct lines and expand only along enabled, recorded links.
+ // Entire family can also follow co-parents, partners' families and in-laws.
+ for(const [id,n] of nodes){
+  for(const e of links(id)){
+   if(nodes.has(e.id)||!allowed(e))continue
+   const role=roles.get(e.id)
+   if(role&&!f[role])continue
+   if(!entire){
+    if(e.delta<0)continue
+    if(!e.delta&&n.role==='partner')continue
+    if(e.delta>0&&!role)continue
+   }
+   put(e.id,n.row+e.delta,role||(!e.delta?'partner':'relative'))
+  }
+ }
+ const offset=-Math.min(...[...nodes.values()].map(n=>n.row))
+ for(const n of nodes.values())n.row+=offset
+ for(const [id,n] of nodes){
+  for(const e of links(id)){
+   const otherNode=nodes.get(e.id)
+   if(!otherNode||otherNode.row!==n.row+e.delta||e.delta>0)continue
+   const type=category(e.r)
+   if(type==='step_parent'){
+    if(!(n.direct?f.stepparents:n.role==='stepsiblings'?f.stepsiblings:f.stepchildren))continue
+   }else if(!allowed(e))continue
+   kinds.add(type)
+   const list=e.delta?n.parents:n.mates
+   list.push({node:otherNode,type})
+  }
+ }
+ drawPedigree([...nodes.values()],true)
+ return {count:nodes.size,kinds}
+}
+
 function tree(){
  const byId=new Map(db.people.map(p=>[p.id,p])),up=new Map(),down=new Map()
  function add(map,a,b){if(!map.has(a))map.set(a,[]);if(!map.get(a).includes(b))map.get(a).push(b)}
@@ -340,17 +559,37 @@ function tree(){
  }
  const root=build(pair?pair[0].id:focusId)
  if(pair)for(const id of up.get(pair[1].id)||[])if(!root.kids.some(k=>k.p.id===id))root.kids.push(build(id,2,[pair[1].id]))
- const fan=view==='fan',levels=Math.min(depth,limits[view]),children=down.get(focusId)||[]
+ const fan=view==='fan',classic=!fan&&branchMode==='classic',entire=!fan&&branchMode==='entire'
+ const max=entire?Math.max(depth,8):depth
+ const levels=entire?(entireLimit||8):Math.min(depth,limits[view]),children=down.get(focusId)||[]
  root.pair=pair
  const toggles=Object.entries(categories).map(([k,v])=>'<label class=familytoggle><input type=checkbox '+(visibility[k]?'checked':'')+' onchange="visibility.'+k+'=this.checked;branchZoom=null;render()"> '+v+'</label>').join('')
- content.innerHTML='<div class="row chartbar">'+
- (!fan?'<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>'+(wholeFamily?toggles:''):'')+
+ const oldFilters='<label class="familytoggle"><input type="checkbox" '+(wholeFamily?'checked':'')+' onchange="wholeFamily=this.checked;branchZoom=null;scale=1;render()"> Extended family</label>'+(wholeFamily?toggles:'')
+ const change=entire?'entireLimit=+this.value':'limits[view]=+this.value'
+ const generationPicker=max>1?'<select aria-label="Generations" onchange="'+change+';branchZoom=null;scale=1;render()">'+
+ (entire?'<option value="0" '+(!entireLimit?'selected':'')+'>All generations</option>':'')+
+ Array.from({length:max-1},(_,i)=>'<option value="'+(i+2)+'" '+((entire?entireLimit:levels)===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':''
+ content.innerHTML=(fan?'':modeBar())+'<div class="row chartbar">'+
+ (fan?'':classic?oldFilters:filterButton())+
  (pair?'<strong class="joint-label">'+pair.map(p=>esc(shortChartName(p))).join(' &amp; ')+'</strong>':'')+
- (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
+ generationPicker+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
+ (fan||classic?'':filterPanel()+'<div id=branchSummary class=branchsummary aria-live=polite></div>')+
  (fan?'':branchControls()+'<div class="dragtip">Drag to explore · Fit shows everyone · Center returns to the selected family</div>')+
  '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(fan&&levels===1?' · No biological parents recorded.':'')+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
  if(fan)drawFan(root,Math.max(2,levels))
+ else if(!classic){
+  let result
+  if(branchMode==='direct'){
+   drawBranches(root,levels,[])
+   result={count:new Set([...content.querySelectorAll('.twig .card')].map(el=>el.dataset.id)).size,kinds:new Set(['parent'])}
+  }else result=newBranches(root,levels,byId)
+  const summary=$('branchSummary')
+  const custom=choices[branchMode]&&Object.entries(preset(branchMode)).some(([k,v])=>choices[branchMode][k]!==v)
+  const caption=custom?'Showing the relationships you selected.':branchMode==='direct'?'Biological ancestors only.':entire?'Connected relatives across both sides of the family.':'Ancestors, siblings and partners at each generation.'
+  summary.innerHTML='<strong>'+result.count+(result.count===1?' person':' people')+'</strong> · '+caption
+  if(result.kinds.size>1)summary.insertAdjacentHTML('afterend',branchKey(result.kinds))
+ }
  else if(wholeFamily){
   familyBranches(root,levels,up,down,byId)
   content.querySelector('.chartfoot').insertAdjacentHTML('afterbegin','<div class="familykey">'+Object.entries({parent:'Biological',step_parent:'Step',adoptive_parent:'Adoptive',spouses:'Spouse / partner',former:'Former'}).filter(([k])=>k==='parent'||visibility[k]).map(([k,label])=>'<span class=keyline style="--ink:'+inks[k]+';--dash:'+(dashes[k]?'dashed':'solid')+'">'+label+'</span>').join('')+'</div>')
@@ -398,7 +637,7 @@ function drawFan(root,levels){
  $('stage').innerHTML='<svg id=diagram width="'+2*X+'" height="'+(Y+110)+'" viewBox="0 0 '+2*X+' '+(Y+110)+'">'+markup+'</svg>'
 }
 // Preserve pedigree order even if one family has several more generations than another.
-const inks={parent:'#94682d',step_parent:'#2874ad',adoptive_parent:'#8159a1',spouses:'#28634d',former:'#787878'}
+const inks={parent:'#a87526',step_parent:'#2874ad',adoptive_parent:'#8159a1',spouses:'#28634d',former:'#787878'}
 const dashes={step_parent:'7 4',former:'5 4'}
 function familyBranches(root,levels,up,down,byId){
  const nodes=new Map(),partners=new Map()
@@ -554,7 +793,7 @@ function drawPedigree(nodes,extended){
  const lines=[]
  function stroke(kind,path,group){
   const ids=group.map(n=>n.index).join(' ')
-  lines.push('<g data-kin="'+ids+'"><path class=under d="'+path+'"/><path class=connection d="'+path+'" stroke="'+inks[kind]+'" '+(dashes[kind]?'stroke-dasharray="'+dashes[kind]+'"':'')+'/></g>')
+  lines.push('<g data-kin="'+ids+'"><path class=under d="'+path+'"/><path class=connection d="'+path+'" stroke="'+(kind==='parent'&&branchMode==='classic'?'#94682d':inks[kind])+'" '+(dashes[kind]?'stroke-dasharray="'+dashes[kind]+'"':'')+'/></g>')
  }
  // Match the ordering of each card's attachment points to the next row.
  const middle=members=>midpoint(members.map(m=>m.x))
@@ -792,6 +1031,8 @@ function lockArchive(message=''){
  token=refresh=readerSession=focusId=filter=familyId=surname=genFilter=search.value=''
  history.replaceState(null,'','#fan')
  db=Object.fromEntries(tables.map(t=>[t,[]]));pan=null;tab=0;view='fan';section='Overview';scale=1;branchZoom=null;familyDetails=false
+ branchMode=defaultBranchView();wholeFamily=true;lastExtended='immediate';filtersOpen=false;entireLimit=0
+ choices.immediate=preset('immediate');choices.entire=preset('entire')
  locked();warn(message);window.scrollTo(0,0)
 }
 $('login').onclick=()=>unlocked()?lockArchive():login()

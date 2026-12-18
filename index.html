@@ -307,9 +307,9 @@ function renderList(){
 
  tree()
 }
-let branchZoom=null,wholeFamily=true,view='fan',limits={fan:innerWidth<600?3:5,branches:4}
+let branchZoom=null,wholeFamily=false,view='fan',limits={fan:innerWidth<600?3:5,branches:4}
 const slot=p=>Number(p.chart_slot||p.notes?.match(/IMG_8365\.webp, position (\d+)\./)?.[1])||Infinity
-const visibility={spouses:true,former:true,step_parent:true,adoptive_parent:true}
+const visibility={spouses:false,former:false,step_parent:false,adoptive_parent:false}
 const categories={spouses:'Spouses & partners',former:'Former spouses & partners',step_parent:'Stepparents',adoptive_parent:'Adoptive parents'}
 function category(r){return spouse(r)?(past(r)?'former':'spouses'):r.relationship_type}
 function enabled(r){return r.relationship_type==='parent'||(view==='branches'&&wholeFamily&&visibility[category(r)])}
@@ -813,6 +813,7 @@ function lockArchive(message=''){
  token=refresh=readerSession=focusId=filter=familyId=surname=genFilter=search.value=''
  history.replaceState(null,'','#fan')
  db=Object.fromEntries(tables.map(t=>[t,[]]));pan=null;tab=0;view='fan';section='Overview';scale=1;branchZoom=null;familyDetails=false
+ wholeFamily=false;for(const key of Object.keys(visibility))visibility[key]=false
  locked();warn(message);window.scrollTo(0,0)
 }
 $('login').onclick=()=>unlocked()?lockArchive():login()

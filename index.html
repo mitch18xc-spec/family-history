@@ -177,11 +177,25 @@ dialog textarea{min-height:125px}
 #diagram .twig .card{overflow:hidden}
 #diagram .twig .card b{font-size:16px}
 #diagram .twig .card small{font-size:13px}
+.locked .contribute{display:none}
+.contribute{max-width:620px;margin:0 auto 22px;padding:24px 4px 0;border-top:1px solid #cabb9b;color:#193e33}
+.contribute h2{font-size:26px;letter-spacing:-.4px}
+.contribute p{font-size:16px;line-height:1.65;margin:0 auto 12px;text-wrap:pretty}
+.contribute em{font:italic 19px Georgia,serif;color:#795516}
+@media print{.contribute{display:none}}
 </style><body class=locked>
 <header><div class=mast>Thomas <i>&amp;</i> Garland<small>Family History Archive</small></div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
 <div class=bar><input type=search placeholder="Search family…" aria-label="Search archive" id=search><div id=buttons class=row></div></div>
-<main class=surface><div id=content>Opening archive…</div></main><footer>Thomas &amp; Garland Family History Archive</footer>
+<main class=surface><div id=content>Opening archive…</div></main>
+<footer>
+ <section class=contribute>
+  <h2>Have something to share?</h2>
+  <p>I’d love for you to send me any family photos, stories, documents, or corrections I can add to the archive. Even a name on the back of an old photo can help tell our family’s story.</p>
+  <em>— Mitchell</em>
+ </section>
+ Thomas &amp; Garland Family History Archive
+</footer>
 <dialog id=dlg></dialog>
 <script>
 'use strict'

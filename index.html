@@ -170,6 +170,13 @@ dialog textarea{min-height:125px}
 #accessPanel hr{border:none;border-top:1px solid #d6cdbb;margin:24px 0}
 #nav .manage{border:1px solid #d7bf90;color:#ffe5ae}
 @media(max-width:860px){#nav button{padding:7px 8px;font-size:13px}}
+#links path{stroke-linejoin:round;stroke-linecap:round}
+#links .under{stroke:#f8f6ee;stroke-width:calc(var(--line,2.6px) * 1.85)}
+#links .connection{stroke-width:var(--line,2.6px)}
+#links .trace .connection{stroke-width:calc(var(--line,2.6px) * 1.75);filter:brightness(.74)}
+#diagram .twig .card{overflow:hidden}
+#diagram .twig .card b{font-size:16px}
+#diagram .twig .card small{font-size:13px}
 </style><body class=locked>
 <header><div class=mast>Thomas <i>&amp;</i> Garland<small>Family History Archive</small></div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -304,9 +311,8 @@ function tree(){
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
  (fan?'':branchControls()+'<div class="dragtip">Drag to explore · Fit shows everyone · Center returns to the selected family</div>')+
- '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
- if(fan&&levels>1)drawFan(root,levels)
- else if(fan)drawBranches(root,levels,[])
+ '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(fan&&levels===1?' · No biological parents recorded.':'')+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
+ if(fan)drawFan(root,Math.max(2,levels))
  else if(wholeFamily){
   familyBranches(root,levels,up,down,byId)
   content.querySelector('.chartfoot').insertAdjacentHTML('afterbegin','<div class="familykey">'+Object.entries({parent:'Biological',step_parent:'Step',adoptive_parent:'Adoptive',spouses:'Spouse / partner',former:'Former'}).filter(([k])=>k==='parent'||visibility[k]).map(([k,label])=>'<span class=keyline style="--ink:'+inks[k]+';--dash:'+(dashes[k]?'dashed':'solid')+'">'+label+'</span>').join('')+'</div>')
@@ -327,7 +333,7 @@ function drawFan(root,levels){
  }
  function wrap(p,shape,txt){
   if(!p)return '<path d="'+shape+'" fill="#ece9de" stroke="#faf8f0" stroke-width="3"/>'
-  return '<g class=sector tabindex="0" role="button" aria-label="'+esc(name(p)+' '+life(p))+'" onclick="profile(\''+p.id+'\')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.onclick()}"><meta name=robots content="noindex,nofollow,noarchive"><title>'+esc(name(p)+' · '+life(p))+'</title>'+shape+txt+'</g>'
+  return '<g class=sector data-id="'+p.id+'" tabindex="0" role="button" aria-label="'+esc(name(p)+' '+life(p))+'" onclick="profile(\''+p.id+'\')" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.onclick()}"><title>'+esc(name(p)+' · '+life(p))+'</title>'+shape+txt+'</g>'
  }
  function ring(node,d,i){
   if(d>=levels)return
@@ -353,24 +359,19 @@ function drawFan(root,levels){
  }else markup+=wrap(root.p,'<circle cx="'+X+'" cy="'+Y+'" r="105" fill="#17483b"/>',label(root.p,X,Y,0,175,140,true))
  $('stage').innerHTML='<svg id=diagram width="'+2*X+'" height="'+(Y+110)+'" viewBox="0 0 '+2*X+' '+(Y+110)+'">'+markup+'</svg>'
 }
-// Begin with the visible pedigree, then follow each ancestor's children.
-// A single node per profile keeps cousins and shared children from repeating.
-const inks={parent:'#a17a3a',step_parent:'#2874ad',adoptive_parent:'#8159a1',spouses:'#28634d',former:'#787878'}
+// Preserve pedigree order even if one family has several more generations than another.
+const inks={parent:'#94682d',step_parent:'#2874ad',adoptive_parent:'#8159a1',spouses:'#28634d',former:'#787878'}
 const dashes={step_parent:'7 4',former:'5 4'}
-function lineFor(k,path){return '<path d="'+path+'" stroke="'+inks[k]+'" stroke-width="2.6" '+(dashes[k]?'stroke-dasharray="'+dashes[k]+'"':'')+'/>'}
 function familyBranches(root,levels,up,down,byId){
- const nodes=new Map(),partners=new Map(),rows=new Map(),step=246
+ const nodes=new Map(),partners=new Map()
  const focus=(root.pair||[root.p]).map(p=>p.id)
  function put(id,row,direct=false){
   if(nodes.has(id)||!byId.has(id))return
-  const node={id,row,direct,p:byId.get(id),index:nodes.size}
-  nodes.set(id,node)
-  if(!rows.has(row))rows.set(row,[])
-  rows.get(row).push(node)
+  nodes.set(id,{p:byId.get(id),row,direct,active:focus.includes(id),parents:[],mates:[]})
  }
  function seed(n){
-  if(n.d<levels)n.kids.forEach(seed)
   put(n.p.id,levels-n.d,true)
+  if(n.d<levels)n.kids.forEach(seed)
  }
  seed(root)
  focus.forEach(id=>put(id,levels-1,true))
@@ -380,168 +381,206 @@ function familyBranches(root,levels,up,down,byId){
    partners.get(id).add(other(r,id))
   }
  }
- for(const n of nodes.values()){
-  for(const id of down.get(n.id)||[])put(id,n.row+1)
-  for(const id of partners.get(n.id)||[])put(id,n.row)
+ for(const [id,n] of nodes){
+  for(const kid of down.get(id)||[])put(kid,n.row+1)
+  for(const mate of partners.get(id)||[])put(mate,n.row)
  }
- const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
- const order=[...rows.keys()].sort((a,b)=>a-b)
- // Position each family under its parents, keeping partners together.
- // Merge neighboring blocks when their desired positions would overlap.
- for(const row of order){
-  const members=rows.get(row),used=new Set(),groups=[]
-  for(const n of members){
-   if(used.has(n.id))continue
-   const group=[n];used.add(n.id)
-   for(const m of group)for(const id of partners.get(m.id)||[]){
-    const v=nodes.get(id)
-    if(v?.row===row&&!used.has(id)){used.add(id);group.push(v)}
-   }
-   const xs=group.flatMap(m=>(up.get(m.id)||[]).map(id=>nodes.get(id)).filter(v=>v?.row===row-1).map(v=>v.x))
-   groups.push({group,goal:xs.length?mean(xs):groups.length*step})
+ for(const [id,n] of nodes){
+  for(const r of parentLinks(id).filter(enabled)){
+   const p=nodes.get(r.person_id)
+   if(p?.row===n.row-1)n.parents.push({node:p,type:r.relationship_type})
   }
-  groups.sort((a,b)=>a.goal-b.goal)
-  const list=[],blocks=[]
-  for(const {group,goal} of groups){
-   const offset=goal-(list.length+(group.length-1)/2)*step
-   list.push(...group)
-   blocks.push({offset,num:group.length})
-   while(blocks.length>1&&blocks.at(-2).offset>blocks.at(-1).offset){
-    const b=blocks.pop(),a=blocks.pop(),num=a.num+b.num
-    blocks.push({num,offset:(a.offset*a.num+b.offset*b.num)/num})
-   }
-  }
-  let i=0
-  for(const b of blocks)for(let k=0;k<b.num;k++){list[i].x=b.offset+i*step;i++}
- }
- const all=[...nodes.values()],left=Math.min(...all.map(n=>n.x))-122
- for(const n of all)n.x-=left
- const width=Math.max(...all.map(n=>n.x))+122,lines=[]
- let y=74
- // Children with different recorded parents use distinct connector tracks.
- for(const row of order){
-  const sets=new Map(),tracks=[]
-  for(const n of rows.get(row)){
-   const groups=new Map()
-   for(const r of parentLinks(n.id).filter(enabled)){
-    const p=nodes.get(r.person_id)
-    if(!p||p.row!==row-1)continue
-    const type=r.relationship_type
-    if(!groups.has(type))groups.set(type,[])
-    groups.get(type).push(p)
-   }
-   n.types=[...groups.keys()].sort()
-   for(const [type,parents] of groups){
-    parents.sort((a,b)=>a.x-b.x)
-    const key=type+parents.map(v=>v.id).join(',')
-    if(!sets.has(key))sets.set(key,{type,parents,kids:[]})
-    sets.get(key).kids.push(n)
-   }
-  }
-  for(const family of sets.values()){
-   const xs=[...family.parents,...family.kids].map(n=>n.x)
-   const lo=Math.min(...xs),hi=Math.max(...xs)
-   let track=tracks.findIndex(t=>t.every(([a,b])=>hi+30<a||lo>b+30))
-   if(track<0){track=tracks.length;tracks.push([])}
-   tracks[track].push([lo,hi]);family.track=track
-   for(const p of family.parents)(p.groups??=[]).push(family)
-  }
-  if(row)y+=180+Math.max(0,tracks.length-1)*18
-  for(const n of rows.get(row))n.y=y
-  for(const f of sets.values()){
-   const mid=f.parents[0].y+88+18*f.track
-   const ports=f.parents.map(p=>p.x+Math.min(28,150/p.groups.length)*(p.groups.indexOf(f)-(p.groups.length-1)/2))
-   const ends=f.kids.map(c=>c.x+42*(c.types.indexOf(f.type)-(c.types.length-1)/2))
-   const xs=ports.concat(ends)
-   const path=ports.map((x,i)=>'M'+x+' '+(f.parents[i].y+52)+'V'+mid).join('')+
-    'M'+Math.min(...xs)+' '+mid+'H'+Math.max(...xs)+ends.map(x=>'M'+x+' '+mid+'V'+(y-52)).join('')
-   lines.push(lineFor(f.type,path))
+  for(const r of partnerLinks(id).filter(enabled)){
+   const mate=nodes.get(other(r,id))
+   if(mate?.row===n.row)n.mates.push({node:mate,type:category(r)})
   }
  }
- for(const n of all)for(const id of partners.get(n.id)||[]){
-  const m=nodes.get(id)
-  if(!m||m.row!==n.row||m.x<=n.x)continue
-  const path=m.x-n.x<=step+1?'M'+(n.x+104)+' '+n.y+'H'+(m.x-104):
-   'M'+(n.x+80)+' '+(n.y-52)+'v-12H'+(m.x-80)+'v12'
-  const edge=partnerLinks(n.id).find(r=>other(r,n.id)===id&&enabled(r))
-  if(edge)lines.push(lineFor(category(edge),path))
- }
- $('stage').innerHTML='<div id=diagram class=family style="position:relative;width:'+width+'px;height:'+(y+74)+'px"><svg id=links width="100%" height="100%">'+lines.join('')+'</svg>'+all.map(n=>'<div class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,focus.includes(n.id))+'</div>').join('')+'</div>'
+ drawPedigree([...nodes.values()],true)
 }
 function drawBranches(root,levels,children){
- const nodes=[],lines=[],step=224
- function add(p,x,y,highlight=false){
-  const n={p,x,y,highlight}
-  nodes.push(n);return n
+ // A shared ancestor can legitimately occupy more than one pedigree position.
+ const nodes=[]
+ function add(p,row,active=false){
+  const n={p,row,active,direct:true,parents:[],mates:[]}
+  nodes.push(n)
+  return n
  }
- function connect(parent,child){
-  lines.push([parent,child])
- }
- const base=62+(levels-1)*148
- const center=(root.pair||[root.p]).map((p,i,a)=>add(p,(i-(a.length-1)/2)*step,base,true))
- let row=[{node:root,x:0,below:center}]
- // Grow upward from the focus. Reserve space for the current row only,
- // so a large outer generation doesn't spread the closest relatives apart.
- for(let level=1;level<levels;level++){
-  const next=[]
-  for(const {node,x,below} of row){
-   node.kids.forEach((kid,i,a)=>next.push({node:kid,goal:x+(i-(a.length-1)/2)*step,below}))
+ const center=(root.pair||[root.p]).map(p=>add(p,levels-1,true))
+ function grow(tree,below){
+  if(tree.d>=levels)return
+  for(const ancestor of tree.kids){
+   const n=add(ancestor.p,levels-ancestor.d)
+   below.forEach(c=>c.parents.push({node:n,type:'parent'}))
+   grow(ancestor,[n])
   }
-  const blocks=[]
-  next.forEach(({goal},i)=>{
-   blocks.push({x:goal-i*step,count:1})
-   while(blocks.length>1&&blocks.at(-2).x>blocks.at(-1).x){
-    const b=blocks.pop(),a=blocks.pop(),count=a.count+b.count
-    blocks.push({x:(a.x*a.count+b.x*b.count)/count,count})
+ }
+ grow(root,center)
+ for(const id of children)add(person(id),levels).parents.push({node:center[0],type:'parent'})
+ drawPedigree(nodes,false)
+}
+function drawPedigree(nodes,extended){
+ const rows=[],families=[],mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length
+ const midpoint=xs=>(Math.min(...xs)+Math.max(...xs))/2
+ nodes.forEach((n,i)=>{
+  n.index=i;n.above=[];n.below=[]
+  rows[n.row]??=[]
+  rows[n.row].push(n)
+ })
+ // A sibling bracket only joins children who have the same recorded parents.
+ for(const row of rows){
+  const sets=new Map()
+  for(const child of row){
+   const types=new Map()
+   for(const {node,type} of child.parents){
+    if(!types.has(type))types.set(type,[])
+    types.get(type).push(node)
    }
-  })
-  let i=0
-  for(const block of blocks)for(let j=0;j<block.count;j++,i++){
-   const item=next[i]
-   item.x=block.x+i*step
-   const parent=add(item.node.p,item.x,base-level*148)
-   item.below.forEach(c=>connect(parent,c));item.below=[parent]
+   for(const [type,parents] of types){
+    const key=type+':'+parents.map(n=>n.index).sort((a,b)=>a-b).join(',')
+    if(!sets.has(key)){
+     const family={parents,kids:[],type}
+     families.push(family);sets.set(key,family)
+     parents.forEach(n=>n.below.push(family))
+    }
+    const f=sets.get(key);f.kids.push(child);child.above.push(f)
+   }
   }
-  row=next
  }
- children.forEach((id,i)=>connect(center[0],add(person(id),(i-(children.length-1)/2)*step,base+148)))
- const left=Math.min(...nodes.map(n=>n.x))-step/2
- const width=Math.max(...nodes.map(n=>n.x))-left+step/2
- for(const n of nodes)n.x-=left
- // Route each sibling group on a separate track where connector spans overlap.
- const groups=new Map(),tracks=new Map()
- for(const [p,c] of lines){
-  if(!groups.has(p))groups.set(p,[])
-  groups.get(p).push(c)
+ // Direct relatives anchor the order. Place siblings next to the anchor that
+ // shares their parents, then keep partners and their descendants together.
+ for(const row of rows){
+  const units=[],used=new Set()
+  for(const n of row){
+   if(used.has(n))continue
+   const members=[n];used.add(n)
+   for(const m of members)for(const {node} of m.mates)if(!used.has(node)){
+    used.add(node);members.push(node)
+   }
+   if(members.length===3&&members[0].mates.length===2)members.unshift(members.splice(1,1)[0])
+   const from=members.flatMap(m=>m.parents.map(p=>p.node.rank))
+   units.push({members,anchor:members.some(m=>m.direct),from:from.length?mean(from):null})
+  }
+  const anchors=units.filter(g=>g.anchor)
+  anchors.forEach((g,i)=>g.order=i)
+  const known=anchors.filter(g=>g.from!=null)
+  for(const g of units)if(!g.anchor){
+   if(!known.length||g.from==null)g.order=g.from??units.length
+   else{
+    const near=known.reduce((a,b)=>Math.abs(a.from-g.from)<=Math.abs(b.from-g.from)?a:b)
+    g.order=near.order+(g.from===near.from?(near.order<(anchors.length-1)/2?-.25:.25):Math.sign(g.from-near.from)*.45)
+   }
+  }
+  units.sort((a,b)=>a.order-b.order||a.from-b.from)
+  row.splice(0,row.length,...units.flatMap(g=>g.members))
+  let offset=0
+  row.forEach((n,i)=>{
+   n.rank=i
+   if(i){
+    const prev=row[i-1],related=n.below.some(f=>prev.below.includes(f))||n.above.some(f=>prev.above.includes(f))||n.mates.some(m=>m.node===prev)
+    offset+=related?236:272
+   }
+   n.offset=offset
+  })
+  for(const n of row)n.x=n.offset-offset/2
  }
- const routed=new Map()
- for(const [p,cs] of groups){
-  const key=cs[0]
-  if(!routed.has(key))routed.set(key,{parents:[],cs})
-  routed.get(key).parents.push(p)
+ // Alternate upward and downward alignment. Pool adjacent cards whenever
+ // moving toward their own relatives would break the minimum spacing.
+ function align(row){
+  const blocks=[]
+  for(const n of row){
+   const parents=n.parents.map(p=>p.node.x)
+   const children=n.below.map(f=>midpoint(f.kids.map(k=>k.x)))
+   const partners=n.mates.map(m=>m.node.x)
+   let goal=children.length?mean(children):parents.length?mean(parents):n.x
+   if(parents.length&&children.length)goal=.68*goal+.32*mean(parents)
+   if(partners.length)goal=(parents.length||children.length) ? .85*goal+.15*mean(partners) : mean(partners)
+   const weight=n.direct?1:.28
+   blocks.push({weight,count:1,x:goal-n.offset})
+   while(blocks.length>1&&blocks.at(-2).x>blocks.at(-1).x){
+    const b=blocks.pop(),a=blocks.pop(),weight=a.weight+b.weight
+    blocks.push({weight,count:a.count+b.count,x:(a.x*a.weight+b.x*b.weight)/weight})
+   }
+  }
+  let i=0
+  for(const b of blocks)for(let j=0;j<b.count;j++,i++){
+   const n=row[i];n.x=b.x+n.offset
+  }
  }
- for(const f of routed.values()){
-  const xs=f.parents.concat(f.cs).map(n=>n.x)
-  f.min=Math.min(...xs);f.max=Math.max(...xs)
-  const y=f.parents[0].y
-  if(!tracks.has(y))tracks.set(y,[])
-  const lanes=tracks.get(y)
-  let k=lanes.findIndex(end=>end+8<f.min)
-  if(k===-1)k=lanes.length
-  lanes[k]=f.max;f.lane=k;f.lanes=lanes
+ for(let i=0;i<24;i++){
+  for(let j=rows.length-1;j>=0;j--)align(rows[j])
+  for(const row of rows)align(row)
  }
- let extra=0
- const offsets=new Map()
- for(const y of [...tracks.keys()].sort((a,b)=>a-b)){
-  offsets.set(y,extra);extra+=Math.max(0,tracks.get(y).length-3)*8
+ const left=Math.min(...nodes.map(n=>n.x))-122
+ for(const n of nodes)n.x=Math.round(n.x-left)
+ const width=Math.max(...nodes.map(n=>n.x))+122
+ const lines=[]
+ function stroke(kind,path,group){
+  const ids=group.map(n=>n.index).join(' ')
+  lines.push('<g data-kin="'+ids+'"><path class=under d="'+path+'"/><path class=connection d="'+path+'" stroke="'+inks[kind]+'" '+(dashes[kind]?'stroke-dasharray="'+dashes[kind]+'"':'')+'/></g>')
  }
- for(const n of nodes)n.y+=offsets.get(n.y)??extra
- const paths=[...routed.values()].map(f=>{
-  const y=f.parents[0].y+53+(f.cs[0].y-f.parents[0].y-106)*(f.lane+1)/(f.lanes.length+1)
-  const d='M'+f.min+' '+y+'H'+f.max+f.parents.concat(f.cs).map(n=>'M'+n.x+' '+n.y+'V'+y).join('')
-  return '<path d="'+d+'"/>'
- }).join('')
- $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(base+extra+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%">'+paths+'</svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.highlight)+'</div>').join('')+'</div>'
+ // Match the ordering of each card's attachment points to the next row.
+ const middle=members=>midpoint(members.map(m=>m.x))
+ for(const n of nodes){
+  n.above.sort((a,b)=>middle(a.parents)-middle(b.parents))
+  n.below.sort((a,b)=>middle(a.kids)-middle(b.kids))
+ }
+ const port=(n,fs,f)=>n.x+Math.min(34,150/fs.length)*(fs.indexOf(f)-(fs.length-1)/2)
+ // Each set of parents joins above the gap, and each set of siblings
+ // joins below it. Only the single connecting stem spans the middle.
+ function bracket(xs,y,dy){
+  if(xs.length===1)return ''
+  return 'M'+Math.min(...xs)+' '+(y+dy)+'H'+Math.max(...xs)+xs.map(x=>'M'+x+' '+y+'v'+dy).join('')
+ }
+ // Keep overlapping brackets for half siblings and additional parents distinct.
+ function tracks(groups,side){
+  const lanes=[]
+  for(const f of groups){
+   const xs=f[side],left=Math.min(...xs),right=Math.max(...xs)
+   if(xs.length===1){f[side+'Depth']=0;continue}
+   let k=lanes.findIndex(lane=>lane.every(([a,b])=>right+10<a||left>b+10))
+   if(k===-1){k=lanes.length;lanes.push([])}
+   lanes[k].push([left,right])
+   f[side+'Depth']=21+16*k
+  }
+  return Math.max(0,lanes.length-1)*16
+ }
+ let y=72
+ for(let i=0;i<rows.length;i++){
+  if(i){
+   const groups=families.filter(f=>f.kids[0].row===i)
+   let distance=0
+   for(const f of groups){
+    f.top=f.parents.map(p=>port(p,p.below,f))
+    f.bottom=f.kids.map(k=>port(k,k.above,f))
+    f.x1=midpoint(f.top);f.x2=midpoint(f.bottom)
+    distance=Math.max(distance,Math.abs(f.x2-f.x1))
+   }
+   const y1=y+52,gap=84+tracks(groups,'top')+tracks(groups,'bottom')+Math.min(108,Math.round(distance*.23)),y2=y1+gap
+   for(const f of groups){
+    const start=y1+f.topDepth,end=y2-f.bottomDepth
+    const mid=(start+end)/2
+    const d=bracket(f.top,y1,f.topDepth)+'M'+f.x1+' '+start+'C'+f.x1+' '+mid+' '+f.x2+' '+mid+' '+f.x2+' '+end+bracket(f.bottom,y2,-f.bottomDepth)
+    stroke(f.type,d,f.parents.concat(f.kids))
+   }
+   y=y2+52
+  }
+  for(const n of rows[i])n.y=y
+ }
+ for(const n of nodes)for(const {node:m,type} of n.mates){
+  if(m.x<=n.x)continue
+  const d=m.rank===n.rank+1?'M'+(n.x+104)+' '+n.y+'H'+(m.x-104):'M'+(n.x+80)+' '+(n.y-52)+'v-12H'+(m.x-80)+'v12'
+  stroke(type,d,[n,m])
+ }
+ $('stage').innerHTML='<div id=diagram class="'+(extended?'family':'direct')+'" style="position:relative;width:'+width+'px;height:'+(y+72)+'px"><svg id=links width="100%" height="100%" aria-hidden=true>'+lines.join('')+'</svg>'+nodes.map(n=>'<div data-index="'+n.index+'" class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.active)+'</div>').join('')+'</div>'
+ const diagram=$('diagram')
+ const longNames=[...diagram.querySelectorAll('.twig b')].filter(label=>label.offsetHeight>60)
+ for(const label of longNames)label.style.fontSize='14px'
+ function trace(target){
+  const index=target?.closest?.('.twig')?.dataset.index
+  for(const g of diagram.querySelectorAll('[data-kin]'))g.classList.toggle('trace',index!=null&&g.dataset.kin.split(' ').includes(index))
+ }
+ for(const ev of ['pointerover','focusin'])diagram.addEventListener(ev,e=>trace(e.target))
+ for(const ev of ['pointerleave','focusout'])diagram.addEventListener(ev,()=>trace(null))
 }
 function branchControls(){
  return '<div class="branchtools tools"><button title="Zoom out" onclick="zoom(.8)">−</button><output id=percent aria-label="Zoom level"></output><button title="Zoom in" onclick="zoom(1.25)">+</button><button title="Show the entire tree" onclick="zoom(0)">Fit</button><button onclick="actualSize()" title="100% zoom">Actual size</button><button onclick="centerBranch()">Center</button></div>'
@@ -567,6 +606,7 @@ function sizeChart(anchor){
   sc.style.maxHeight='72vh'
   const fit=Math.min(1,sc.clientWidth/w,innerHeight*.72/h)
   const ratio=branchZoom===0?fit:branchZoom??(wholeFamily?Math.max(.85,Math.min(1,sc.clientWidth/w)):1)
+  el.style.setProperty('--line',Math.max(2.6,Math.min(8,1.15/ratio))+'px')
   el.dataset.ratio=ratio
   el.dataset.fit=fit
   stage.style.width=Math.floor(w*ratio)+'px'
@@ -580,7 +620,7 @@ function sizeChart(anchor){
   }else centerBranch()
   return
  }
- const w=el.getBoundingClientRect().width,h=el.getBoundingClientRect().height
+ const w=el.viewBox.baseVal.width,h=el.viewBox.baseVal.height
  const fit=Math.min(1,sc.clientWidth/w)
  const ratio=fit*scale
  sc.style.maxHeight=ratio<=fit?"none":"75vh"

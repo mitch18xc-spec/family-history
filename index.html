@@ -72,6 +72,12 @@ nav button.on{background:#fff6dd;color:#193e33}
 .unit{background:#ebe9dd;border:1px solid #ded8c3;flex:1 1 260px;max-width:520px;min-width:0;padding:16px}
 .familymap h3{margin:28px 0 12px}
 @media(max-width:600px){.maptile{font-size:17px;min-width:0;padding:10px 12px}.maprow{gap:7px}.familymodes button{font-size:14px}}
+.branchtools{position:sticky;top:6px;z-index:3;background:#f8f6ee;box-shadow:0 2px 12px #183e3314;padding:5px;border-radius:12px;justify-content:center;margin:0 auto;width:fit-content;max-width:100%;flex-wrap:wrap}
+.branchtools output{min-width:50px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.branchtools button:hover{background:#e7eee3}
+.dragtip{text-align:center;font-size:13px;color:#516459;margin:8px auto}
+.scroll:active{cursor:grabbing}
+@media(max-width:540px){.branchtools{gap:3px}.branchtools button{padding:8px 10px;font-size:14px}.branchtools output{min-width:42px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 46 46"><path d="M10 42Q23 42 23 29V5M36 42Q23 42 23 29M23 34L5 19M23 34L41 19M23 24L11 11M23 24L35 11M15 27V17M31 27V17M17 18V8M29 18V8M11 24H3M35 24H43"/><circle cx="23" cy="4" r="2"/></svg>Kinfolk</div><nav id=nav></nav><button class=outline id=login>Editor sign in</button></header>
 <div id=notice class=notice role=status></div><div class=hero><div class=eyebrow>Holyoke · Colorado</div><h1 id=title>Family Tree</h1><div id=stats class=subtitle></div></div>
@@ -127,7 +133,7 @@ function draw(){
  if(loading)return
  $('title').textContent=tabs[active];$('stats').textContent=db.people.length+(db.people.length===1?' person':' people')+' · '+db.relationships.length+(db.relationships.length===1?' connection':' connections')+' · '+(token?'Private editor':'Public collection')
  search.placeholder=['Find a person…','Search events…','Search people…','Search archive…','Find a relative…'][tab]
- $('buttons').innerHTML=(tab===0&&db.people.length?'<div class=tools>'+btn('−','zoom(.8)')+btn('Fit','zoom(0)')+btn('+','zoom(1.25)')+'</div>':'')+(tab===1?'<select style="width:195px" aria-label="Filter by person" onchange="filter=this.value;render()"><option value="">All relatives</option>'+options(filter)+'</select>':'')+(token?btn(['+ Add person','+ Add event','+ Add person','+ Upload file','+ Add person'][tab],['editPerson()','editEvent()','editPerson()','upload()','editPerson()'][tab],'green')+(tab===3?btn('+ Source','source()','outline'):''):'')
+ $('buttons').innerHTML=(tab===0&&view==='fan'&&db.people.length?'<div class=tools>'+btn('−','zoom(.8)')+btn('Fit','zoom(0)')+btn('+','zoom(1.25)')+'</div>':'')+(tab===1?'<select style="width:195px" aria-label="Filter by person" onchange="filter=this.value;render()"><option value="">All relatives</option>'+options(filter)+'</select>':'')+(token?btn(['+ Add person','+ Add event','+ Add person','+ Upload file','+ Add person'][tab],['editPerson()','editEvent()','editPerson()','upload()','editPerson()'][tab],'green')+(tab===3?btn('+ Source','source()','outline'):''):'')
  if(tab===4&&db.people.length){
   const initial=person(familyId)||person(focusId)||db.people.find(p=>profileKey(p.id)===centerKeys[0])||db.people[0]
   $('buttons').insertAdjacentHTML('afterbegin','<select style="width:min(280px,75vw)" aria-label="Choose a relative" onchange="familyOf(this.value)">'+options(initial.id)+'</select>')
@@ -199,6 +205,7 @@ function tree(){
  (pair?'<strong class="joint-label">'+pair.map(p=>esc(p.first_name)).join(' &amp; ')+'</strong>':'')+
  (depth>1?'<select aria-label="Generations" onchange="limits[view]=+this.value;branchZoom=null;scale=1;render()">'+Array.from({length:depth-1},(_,i)=>'<option value="'+(i+2)+'" '+(levels===i+2?'selected':'')+'>'+(i+2)+' generations</option>').join('')+'</select>':'')+
  ((joint?!pair:focusId!==start.id)?btn('Reset focus',joint?"recenter('siblings')":"recenter('')",'outline'):'')+'</div>'+
+ (fan?'':branchControls()+'<div class="dragtip">Drag to explore · Fit shows everyone · Center returns to the selected family</div>')+
  '<div class=scroll id=sc><div id=stage></div></div><div class=chartfoot>Select a name to open a profile · Choose <b>Center tree</b> to explore that branch'+(extra&&fan?' · Switch to Branches for additional parents.':'')+'</div>'
  if(fan&&levels>1)drawFan(root,levels)
  else if(fan)drawBranches(root,levels,[])
@@ -364,39 +371,120 @@ function familyBranches(root,levels,up,down,byId){
  $('stage').innerHTML='<div id=diagram class=family style="position:relative;width:'+width+'px;height:'+(y+74)+'px"><svg id=links width="100%" height="100%">'+lines.join('')+'</svg>'+all.map(n=>'<div class="twig'+(n.direct?'':' extended')+'" style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,focus.includes(n.id))+'</div>').join('')+'</div>'
 }
 function drawBranches(root,levels,children){
- let count=0,nodes=[],lines=[]
- function place(node){
-  const kids=node.d<levels?node.kids:[]
-  kids.forEach(place)
-  node.x=kids.length?(kids[0].x+kids.at(-1).x)/2:112+count++*224
-  node.y=62+(levels-node.d)*148
-  if(node===root&&root.pair){
-   root.pair.forEach((p,i)=>{
-    const child={p,x:node.x+(i-.5)*224,y:node.y,highlight:true}
-    nodes.push(child)
-    kids.forEach(k=>connect(k,child))
-   })
-   return
-  }
-  nodes.push(node)
-  kids.forEach(k=>connect(k,node))
+ const nodes=[],lines=[],step=224
+ function add(p,x,y,highlight=false){
+  const n={p,x,y,highlight}
+  nodes.push(n);return n
  }
- function connect(k,n){lines.push('<path d="M'+k.x+' '+k.y+'V'+(k.y+74)+'H'+n.x+'V'+n.y+'"/>')}
- place(root)
- const width=Math.max(children.length,count)*224,shift=(width-count*224)/2
- children.forEach((id,i)=>{const c={p:person(id),x:112+i*224+(count-children.length)*112,y:root.y+148};nodes.push(c);connect(root,c)})
- $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(root.y+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%"><g transform="translate('+shift+' 0)">'+lines.join('')+'</g></svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x+shift-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.highlight)+'</div>').join('')+'</div>'
+ function connect(parent,child){
+  lines.push([parent,child])
+ }
+ const base=62+(levels-1)*148
+ const center=(root.pair||[root.p]).map((p,i,a)=>add(p,(i-(a.length-1)/2)*step,base,true))
+ let row=[{node:root,x:0,below:center}]
+ // Grow upward from the focus. Reserve space for the current row only,
+ // so a large outer generation doesn't spread the closest relatives apart.
+ for(let level=1;level<levels;level++){
+  const next=[]
+  for(const {node,x,below} of row){
+   node.kids.forEach((kid,i,a)=>next.push({node:kid,goal:x+(i-(a.length-1)/2)*step,below}))
+  }
+  const blocks=[]
+  next.forEach(({goal},i)=>{
+   blocks.push({x:goal-i*step,count:1})
+   while(blocks.length>1&&blocks.at(-2).x>blocks.at(-1).x){
+    const b=blocks.pop(),a=blocks.pop(),count=a.count+b.count
+    blocks.push({x:(a.x*a.count+b.x*b.count)/count,count})
+   }
+  })
+  let i=0
+  for(const block of blocks)for(let j=0;j<block.count;j++,i++){
+   const item=next[i]
+   item.x=block.x+i*step
+   const parent=add(item.node.p,item.x,base-level*148)
+   item.below.forEach(c=>connect(parent,c));item.below=[parent]
+  }
+  row=next
+ }
+ children.forEach((id,i)=>connect(center[0],add(person(id),(i-(children.length-1)/2)*step,base+148)))
+ const left=Math.min(...nodes.map(n=>n.x))-step/2
+ const width=Math.max(...nodes.map(n=>n.x))-left+step/2
+ for(const n of nodes)n.x-=left
+ // Route each sibling group on a separate track where connector spans overlap.
+ const groups=new Map(),tracks=new Map()
+ for(const [p,c] of lines){
+  if(!groups.has(p))groups.set(p,[])
+  groups.get(p).push(c)
+ }
+ const routed=new Map()
+ for(const [p,cs] of groups){
+  const key=cs[0]
+  if(!routed.has(key))routed.set(key,{parents:[],cs})
+  routed.get(key).parents.push(p)
+ }
+ for(const f of routed.values()){
+  const xs=f.parents.concat(f.cs).map(n=>n.x)
+  f.min=Math.min(...xs);f.max=Math.max(...xs)
+  const y=f.parents[0].y
+  if(!tracks.has(y))tracks.set(y,[])
+  const lanes=tracks.get(y)
+  let k=lanes.findIndex(end=>end+8<f.min)
+  if(k===-1)k=lanes.length
+  lanes[k]=f.max;f.lane=k;f.lanes=lanes
+ }
+ let extra=0
+ const offsets=new Map()
+ for(const y of [...tracks.keys()].sort((a,b)=>a-b)){
+  offsets.set(y,extra);extra+=Math.max(0,tracks.get(y).length-3)*8
+ }
+ for(const n of nodes)n.y+=offsets.get(n.y)??extra
+ const paths=[...routed.values()].map(f=>{
+  const y=f.parents[0].y+53+(f.cs[0].y-f.parents[0].y-106)*(f.lane+1)/(f.lanes.length+1)
+  const d='M'+f.min+' '+y+'H'+f.max+f.parents.concat(f.cs).map(n=>'M'+n.x+' '+n.y+'V'+y).join('')
+  return '<path d="'+d+'"/>'
+ }).join('')
+ $('stage').innerHTML='<div id=diagram style="position:relative;width:'+width+'px;height:'+(base+extra+62+(children.length?148:0))+'px"><svg id=links width="100%" height="100%">'+paths+'</svg>'+nodes.map(n=>'<div class=twig style="left:'+(n.x-105)+'px;top:'+(n.y-53)+'px">'+card(n.p,n.highlight)+'</div>').join('')+'</div>'
 }
-function sizeChart(){
+function branchControls(){
+ return '<div class="branchtools tools"><button title="Zoom out" onclick="zoom(.8)">−</button><output id=percent aria-label="Zoom level"></output><button title="Zoom in" onclick="zoom(1.25)">+</button><button title="Show the entire tree" onclick="zoom(0)">Fit</button><button onclick="actualSize()" title="100% zoom">Actual size</button><button onclick="centerBranch()">Center</button></div>'
+}
+function centerBranch(){
+ const sc=$('sc'),el=$('diagram')
+ if(!sc||!el)return
+ const cards=[...el.querySelectorAll('.twig .active')].map(c=>c.getBoundingClientRect())
+ if(!cards.length)return
+ const box=$('stage').getBoundingClientRect()
+ sc.scrollLeft=cards.reduce((sum,c)=>sum+c.left+c.width/2,0)/cards.length-box.left-sc.clientWidth/2
+ sc.scrollTop=cards[0].top+cards[0].height/2-box.top-sc.clientHeight/2
+}
+function actualSize(){
+ branchZoom=1
+ sizeChart()
+}
+function sizeChart(anchor){
  const sc=$('sc'),stage=$('stage'),el=$('diagram');if(!el)return
+ if(view==='branches'){
+  // Both branch layouts use natural card sizes. Only Fit scales to the full pedigree.
+  const w=el.offsetWidth,h=el.offsetHeight
+  sc.style.maxHeight='72vh'
+  const fit=Math.min(1,sc.clientWidth/w,innerHeight*.72/h)
+  const ratio=branchZoom===0?fit:branchZoom??(wholeFamily?Math.max(.85,Math.min(1,sc.clientWidth/w)):1)
+  el.dataset.ratio=ratio
+  el.dataset.fit=fit
+  stage.style.width=Math.floor(w*ratio)+'px'
+  stage.style.height=Math.floor(h*ratio)+'px'
+  el.style.transformOrigin='0 0'
+  el.style.transform='scale('+ratio+')'
+  $('percent').textContent=Math.round(ratio*100)+'%'
+  if(anchor){
+   sc.scrollLeft=anchor.x*ratio-sc.clientWidth/2
+   sc.scrollTop=anchor.bottom?sc.scrollHeight:anchor.y*ratio-sc.clientHeight/2
+  }else centerBranch()
+  return
+ }
  const w=el.getBoundingClientRect().width,h=el.getBoundingClientRect().height
  const fit=Math.min(1,sc.clientWidth/w)
- const family=el.classList.contains('family')
- const ratio=family?(branchZoom===0?fit:branchZoom??Math.max(.74,fit)):fit*scale
- if(family){
-  el.dataset.ratio=ratio
-  if(ratio>fit+.001)document.querySelector('.familykey').insertAdjacentHTML('afterend','<div>Drag to explore or select Fit to see everyone.</div>')
- }
+ const ratio=fit*scale
  sc.style.maxHeight=ratio<=fit?"none":"75vh"
  stage.style.width=w*ratio+'px';stage.style.height=h*ratio+'px'
  stage.style.transform='none';el.style.transformOrigin='0 0';el.style.transform='scale('+ratio+')'
@@ -404,9 +492,13 @@ function sizeChart(){
 }
 function zoom(f){
  const el=$('diagram')
- if(el?.classList.contains('family')){
-  const fit=Math.min(1,$('sc').clientWidth/el.offsetWidth)
-  branchZoom=f?Math.max(fit*.75,Math.min(3,Number(el.dataset.ratio)*f)):0
+ if(view==='branches'&&el){
+  const sc=$('sc'),ratio=Number(el.dataset.ratio),fit=Number(el.dataset.fit)
+  const anchor={bottom:sc.scrollHeight>sc.clientHeight&&sc.scrollHeight-sc.clientHeight-sc.scrollTop<2,x:(sc.scrollLeft+sc.clientWidth/2)/ratio,y:(sc.scrollTop+sc.clientHeight/2)/ratio}
+  const follow=f&&ratio>fit+.001
+  branchZoom=f?Math.max(Math.min(fit,.25),Math.min(3,ratio*f)):0
+  sizeChart(follow?anchor:null)
+  return
  }
  scale=f?Math.max(.6,Math.min(16,scale*f)):1;search.value='';render()}
 window.addEventListener('resize',()=>{if($('diagram'))render()})
